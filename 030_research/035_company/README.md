@@ -109,3 +109,4 @@
 | [261110_nok_deep_research.html](261110_nok_deep_research.html) | NOK（NOK Group） | オイルシール世界首位／FPC（日本メクトロン）／2026-10 イーグル工業と統合 | 2026-11-10 |
 | [261110_mavria_deep_research.html](261110_mavria_deep_research.html) | Mavria | AIインフラ（工場製モジュール型DC「Terrain」5MW・元DOE DOGE創業・Seed $1B） | 2026-11-10 |
 | [261114_kasumigaseki_capital_deep_research.html](261114_kasumigaseki_capital_deep_research.html) | Kasumigaseki Capital（霞ヶ関キャピタル） | 不動産開発×ファンド（多人数ホテル・冷凍冷蔵倉庫・ホスピス／土地を開発ファンドへ売るモデル） | 2026-11-14 |
+| [261130_nitto_denko_deep_research.html](261130_nitto_denko_deep_research.html) | 日東電工（Nitto Denko） | 光学フィルム・HDD回路基板（CISFLEX）・工業用/半導体テープ（Google Slides版あり＝個人Drive） | 2026-11-30 |
