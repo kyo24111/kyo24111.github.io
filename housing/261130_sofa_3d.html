@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sofa 3D / animo kudan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;600;800&family=Poppins:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff;--text:#111;--mid:#444;--muted:#888;--line:#e8e8e8;--light:#ccc}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:'Noto Sans JP',sans-serif;font-size:14px;line-height:1.6}
+.wrap{max-width:1100px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:22px;font-weight:800;margin:6px 0 4px;padding-bottom:8px;border-bottom:2px solid var(--text)}
+.sub{color:var(--muted);font-size:12px;margin:0 0 14px}
+.lab{font-family:Poppins,sans-serif;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700;margin:22px 0 8px}
+.ctrl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 18px;margin:0 0 12px}
+.ctrl label{display:block;font-size:11px;color:var(--muted);font-weight:600;margin-bottom:3px}
+.ctrl select,.ctrl input[type=range]{width:100%;font:inherit;font-size:13px}
+.ctrl select{padding:5px 6px;border:1px solid var(--light);border-radius:6px;background:#fff}
+.ctrl .v{font-family:Poppins,sans-serif;font-size:12px;color:var(--text);float:right}
+.views{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.views button{font:inherit;font-size:12px;font-weight:600;background:#fff;border:1px solid var(--line);color:var(--mid);padding:5px 12px;border-radius:999px;cursor:pointer}
+.views button.on{background:#111;border-color:#111;color:#fff}
+#stage{position:relative;width:100%;height:62vh;min-height:340px;max-height:640px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fafafa;touch-action:none}
+#stage canvas{display:block}
+.lbl{position:absolute;transform:translate(-50%,-50%);font-size:11px;line-height:1.35;background:rgba(255,255,255,.92);border:1px solid var(--light);border-radius:4px;padding:2px 6px;white-space:nowrap;pointer-events:none;color:var(--text)}
+.lbl b{font-family:Poppins,sans-serif;font-weight:700}
+.lbl.dim{background:#111;color:#fff;border-color:#111;font-family:Poppins,sans-serif;font-weight:500}
+.lbl.hide{display:none}
+.hint{font-size:11px;color:var(--muted);margin:6px 0 0}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin:4px 0 0}
+.sum>div{background:#fff;padding:10px 12px;border:1px solid var(--line);border-radius:6px}
+.sum .k{font-size:10px;color:var(--muted);font-weight:700;letter-spacing:.06em}
+.sum .val{font-family:Poppins,sans-serif;font-size:18px;font-weight:700}
+.sum .val small{font-family:'Noto Sans JP',sans-serif;font-size:11px;font-weight:400;color:var(--muted);margin-left:4px}
+.sum .ng{text-decoration:underline;text-decoration-thickness:2px}
+.tw{overflow-x:auto;margin:4px 0}
+table{border-collapse:collapse;width:max-content;min-width:100%;font-size:12px}
+th,td{white-space:nowrap;border-bottom:1px solid var(--line);padding:7px 10px;text-align:left}
+th{font-size:10px;letter-spacing:.08em;color:var(--muted);border-bottom:2px solid var(--text)}
+td.n{text-align:right;font-family:Poppins,sans-serif}
+th:first-child,td:first-child{position:sticky;left:0;background:#fff}
+tr.on td{font-weight:700}
+ul.nt{margin:4px 0;padding-left:18px;color:var(--mid);font-size:13px}
+ul.nt li{margin:3px 0}
+a{color:#1f5fbf}
+</style>
+</head>
+<body>
+<!-- crumbs:start --><style>.wl-crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:6px;max-width:100%;padding:10px 16px;font-family:Poppins,"Noto Sans JP",sans-serif;font-size:11px;font-weight:500;letter-spacing:.04em;line-height:1.4;color:#888;background:#fff;border-bottom:1px solid #eee;position:relative;z-index:5}.wl-crumbs a{color:#888;text-decoration:none}.wl-crumbs a:hover{color:#111;text-decoration:underline}.wl-crumbs .s{color:#ccc}.wl-crumbs .c{color:#111;font-weight:700}@media print{.wl-crumbs{display:none}}</style><nav class="wl-crumbs" aria-label="breadcrumb"><a href="../index.html">24111</a><span class="s">/</span><a href="index.html">housing</a><span class="s">/</span><span class="c">Sofa 3D / animo kudan</span></nav><script>if(location.protocol!=="file:"){var c=document.currentScript.previousElementSibling;if(c)c.remove()}</script><script>/* keep-pos: リロードしても見ていた位置（スクロール・タブ・開いた<details>・内側スクロール）を保つ */
+(function(){var ss;try{ss=window.sessionStorage;ss.getItem('x')}catch(e){return}
+try{history.scrollRestoration='manual'}catch(e){}
+var K='wl-pos:'+location.pathname,TAB='[data-view],[data-tab],[role="tab"],.tab,.tab-btn',st={y:0,s:{},t:[]},busy=true,tm;
+function P(el){var p=[];while(el&&el.nodeType===1&&el!==document.body){if(el.id){p.unshift('#'+CSS.escape(el.id));return p.join('>')}
+var i=1,x=el;while((x=x.previousElementSibling))i++;p.unshift(el.tagName.toLowerCase()+':nth-child('+i+')');el=el.parentElement}p.unshift('body');return p.join('>')}
+function Q(q){try{return document.querySelector(q)}catch(e){return null}}
+function save(){if(busy)return;st.y=window.scrollY;st.d=[].map.call(document.querySelectorAll('details'),function(d){return d.open?1:0}).join('');
+try{ss.setItem(K,JSON.stringify(st))}catch(e){}}
+function later(){if(busy)return;clearTimeout(tm);tm=setTimeout(save,150)}
+document.addEventListener('scroll',function(e){var t=e.target;if(t&&t.nodeType===1&&!busy)st.s[P(t)]=t.scrollTop;later()},true);
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest(TAB);if(!b||!e.isTrusted)return;
+var g=P(b.parentElement);st.t=st.t.filter(function(x){return x.g!==g});st.t.push({g:g,p:P(b)});st.t=st.t.slice(-6);later()},true);
+document.addEventListener('toggle',later,true);addEventListener('pagehide',save);
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')save()});
+function stop(){if(busy){busy=false;save()}}
+['wheel','touchstart','keydown','mousedown'].forEach(function(n){addEventListener(n,stop,{capture:true,passive:true})});
+addEventListener('load',function(){var d;try{d=JSON.parse(ss.getItem(K)||'null')}catch(e){}
+var nt;try{nt=performance.getEntriesByType('navigation')[0].type}catch(e){}
+/* リンクで来た時は復元しない（リロード・戻る/進むだけ） */
+if(!d||(nt&&nt!=='reload'&&nt!=='back_forward')){busy=false;return}st=d;st.s=st.s||{};st.t=st.t||[];
+st.t.forEach(function(x){var b=Q(x.p);if(b&&!b.classList.contains('on')&&!b.classList.contains('active')&&b.getAttribute('aria-selected')!=='true')b.click()});
+if(d.d)[].forEach.call(document.querySelectorAll('details'),function(el,i){if(d.d[i]==='1')el.open=true});
+function go(){if(!busy)return;window.scrollTo(0,d.y||0);for(var q in st.s){var el=Q(q);if(el)el.scrollTop=st.s[q]}}
+[0,60,160,320,640,1100,1700].forEach(function(t){setTimeout(go,t)});setTimeout(stop,1800)})})();</script><!-- crumbs:end -->
+<div class="wrap">
+<h1>ソファ3Dシミュレーション</h1>
+<p class="sub">LDKの右壁（東）に背中をつけて、洋室側（西）を向けて置く想定。北側にデスク（幅180）、南側が窓。候補を選ぶと寸法が入り、形・幅・位置を動かして通路と余りを見られる。数字は1cm単位の目安。Added: 2026-11-30 ／ <a href="./index.html#furn">新居ページの家具タブへ</a> ／ <a href="./261128_desk_3d.html">デスク3D</a></p>
+
+<div class="lab">Settings</div>
+<div class="ctrl">
+  <div><label>候補</label><select id="pr"></select></div>
+  <div><label>形</label><select id="sh"><option value="i" selected>I字（3人掛け）</option><option value="lL">L字・カウチがデスク側</option><option value="lR">L字・カウチが窓側</option><option value="low">ローソファ（背が低い）</option></select></div>
+  <div><label>幅 <span class="v" id="swv"></span></label><input type="range" id="sw" min="150" max="280" step="1" value="210"></div>
+  <div><label>奥行 <span class="v" id="sdv"></span></label><input type="range" id="sd" min="70" max="115" step="1" value="96"></div>
+  <div><label>カウチの奥行（L字のとき） <span class="v" id="cdv"></span></label><input type="range" id="cd" min="130" max="180" step="1" value="160"></div>
+  <div><label>デスクとのすき間 <span class="v" id="gpv"></span></label><input type="range" id="gp" min="0" max="80" step="1" value="20"></div>
+  <div><label>ローテーブル</label><select id="tb"><option value="0">置かない</option><option value="100x50" selected>100×50</option><option value="120x60">120×60</option><option value="80x80">80×80（正方形）</option></select></div>
+  <div><label>右壁の長さ（推定） <span class="v" id="wlv"></span></label><input type="range" id="wl" min="400" max="490" step="1" value="445"></div>
+</div>
+
+<div class="views" id="views">
+  <button data-v="persp" class="on">斜めから</button><button data-v="top">真上</button><button data-v="front">正面（洋室側から）</button><button data-v="seat">座った目線</button><button id="lblBtn">ラベルを隠す</button>
+</div>
+<div id="stage"></div>
+<p class="hint">ドラッグで回転・ピンチ／ホイールで拡大縮小・右ドラッグ（2本指）で移動。床の帯はソファ（とテーブル）の前の通路。LDK幅235cm（壁から洋室の引き戸まで）と右壁の長さ445cmは推定値。</p>
+
+<div class="lab">Summary</div>
+<div class="sum" id="sum"></div>
+
+<div class="lab">Candidates / 候補の寸法（新居ページの表と同じ）</div>
+<div class="tw"><table><thead><tr><th>候補</th><th>幅 W</th><th>奥行 D</th><th>高さ H</th><th>座面高</th><th>座面奥行</th><th>前の通路（テーブル無し）</th><th>右壁に置いた残り</th></tr></thead><tbody id="ct"></tbody></table></div>
+
+<div class="lab">Notes</div>
+<ul class="nt">
+  <li>LDK幅235cmと右壁445cmは図面と実測からの推定。現地で「右壁の長さ」と「壁から洋室の引き戸まで」を測ったら、スライダーで直す。</li>
+  <li>通路は人がすれ違わずに通るなら60cm、楽に通るなら80cm以上がひとつの目安。ローテーブルとソファの間は30〜40cmあると足を入れやすい。</li>
+  <li>L字（カウチ付き）は奥行160前後になるので、前の通路が約75cmまで狭くなる（新居ページで非推奨にした理由）。</li>
+  <li>デスクは幅180×奥行80、椅子は Steelcase Leap（奥行62.9）で描いている。</li>
+</ul>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+(function(){
+var LDK=235, DW=180, DD=80, DH=72, CHD=62.9;
+var PRESETS=[
+  {k:'muji',name:'無印良品 フェザーポケットコイル 3シーター（おすすめ）',w:210,d:96,h:82.5,sh:42.5,sd:54},
+  {k:'lille',name:'IKEA LILLESÄTER 3人掛け（次点）',w:201,d:90,h:69,sh:44,sd:65},
+  {k:'soder',name:'IKEA SÖDERHAMN 3人掛け',w:198,d:99,h:83,sh:40,sd:48},
+  {k:'ether',name:'サンコウ エーテル 3人掛け',w:191,d:101,h:84,sh:36,sd:58},
+  {k:'bacchus',name:'arne Bacchus W 3P',w:190,d:93,h:69,sh:34.5,sd:72},
+  {k:'utatane',name:'アイリスオーヤマ うたたね 3人掛け',w:190,d:78,h:75,sh:42,sd:66},
+  {k:'custom',name:'自由に入力（スライダーで）',w:210,d:96,h:80,sh:42,sd:55}
+];
+var $=function(id){return document.getElementById(id);};
+$('pr').innerHTML=PRESETS.map(function(p,i){return '<option value="'+i+'">'+p.name+'</option>';}).join('');
+
+var stage=$('stage');
+var renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+renderer.setClearColor(0xfafafa);
+stage.appendChild(renderer.domElement);
+var scene=new THREE.Scene();
+var camera=new THREE.PerspectiveCamera(42,1,1,4000);
+var controls=new THREE.OrbitControls(camera,renderer.domElement);
+controls.enableDamping=true;controls.dampingFactor=.12;
+scene.add(new THREE.HemisphereLight(0xffffff,0xb0b0b0,.85));
+var dl=new THREE.DirectionalLight(0xffffff,.55);dl.position.set(120,300,320);scene.add(dl);
+var M=function(c,o){o=o||{};return new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.85,metalness:0},o));};
+var mat={floor:M(0xf1f1ef),wall:M(0xffffff),top:M(0xcbc3b6),leg:M(0x2b2b2b,{roughness:.5}),sofa:M(0x8d8d8d),cush:M(0xa3a3a3),chair:M(0x6b6b6b),table:M(0xb9b1a4),win:new THREE.MeshBasicMaterial({color:0xdfe7ee}),
+  pass:new THREE.MeshBasicMaterial({color:0xdcdcdc,transparent:true,opacity:.7}),line:new THREE.LineBasicMaterial({color:0x111111})};
+var room=new THREE.Group();scene.add(room);
+var dyn=new THREE.Group();scene.add(dyn);
+function box(w,h,d,m,x,y,z,parent){var b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);b.position.set(x,y,z);(parent||dyn).add(b);return b;}
+function line(pts,parent){var g=new THREE.BufferGeometry().setFromPoints(pts.map(function(p){return new THREE.Vector3(p[0],p[1],p[2]);}));var l=new THREE.Line(g,mat.line);(parent||dyn).add(l);return l;}
+
+var labels=[], showLbl=true;
+function addLabel(html,pos,cls){var d=document.createElement('div');d.className='lbl'+(cls?' '+cls:'');d.innerHTML=html;stage.appendChild(d);labels.push({el:d,p:pos.clone()});}
+function clearLabels(){labels.forEach(function(l){l.el.remove();});labels=[];}
+function placeLabels(){
+  var r=stage.getBoundingClientRect(), v=new THREE.Vector3();
+  labels.forEach(function(l){
+    v.copy(l.p).project(camera);
+    var vis=showLbl && v.z<1 && Math.abs(v.x)<1.1 && Math.abs(v.y)<1.1;
+    l.el.classList.toggle('hide',!vis);
+    if(vis){l.el.style.left=((v.x+1)/2*r.width)+'px';l.el.style.top=((1-v.y)/2*r.height)+'px';}
+  });
+}
+function clear(g){while(g.children.length){var o=g.children.pop();if(o.geometry)o.geometry.dispose();if(o.children&&o.children.length)clear(o);}}
+
+/* x: along the east wall, 0 = north corner (desk end), WL = south (window). z: from the wall toward the 洋室 side (0..235). */
+function buildRoom(WL){
+  clear(room);
+  var f=new THREE.Mesh(new THREE.PlaneGeometry(WL+80,LDK+60),mat.floor);f.rotation.x=-Math.PI/2;f.position.set(WL/2,0,LDK/2);room.add(f);
+  var w=new THREE.Mesh(new THREE.PlaneGeometry(WL,240),mat.wall);w.position.set(WL/2,120,0);room.add(w);
+  var we=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.PlaneGeometry(WL,240)),new THREE.LineBasicMaterial({color:0xdddddd}));we.position.copy(w.position);room.add(we);
+  var sw=new THREE.Mesh(new THREE.PlaneGeometry(LDK,240),mat.wall);sw.rotation.y=-Math.PI/2;sw.position.set(WL,120,LDK/2);room.add(sw);
+  var wn=new THREE.Mesh(new THREE.PlaneGeometry(LDK-40,200),mat.win);wn.rotation.y=-Math.PI/2;wn.position.set(WL-.5,105,LDK/2);room.add(wn);
+  line([[0,.5,LDK],[WL,.5,LDK]],room);
+  /* desk + chair (fixed) */
+  box(DW,2.5,DD,mat.top,DW/2,DH-1.25,DD/2,room);
+  [-1,1].forEach(function(s){var x=DW/2+s*(DW/2-12);box(7,DH-6.5,5,mat.leg,x,(DH-6.5)/2+4,DD/2,room);box(6,4,DD-8,mat.leg,x,2,DD/2,room);});
+  var ch=new THREE.Group();ch.position.set(DW/2,0,DD+CHD/2-6);room.add(ch);
+  box(50,8,48,mat.chair,0,46,0,ch);box(48,58,6,mat.chair,0,82,CHD/2-10,ch);box(5,36,5,mat.leg,0,26,0,ch);box(62,3,6,mat.leg,0,5,0,ch);
+}
+
+function sofaBlock(x0,w,d,h,sh,sd,armW,low,parent){
+  /* x0 = left end (desk side), back at z=0, front at z=d */
+  var g=parent;
+  var baseH=sh-12, backT=Math.max(12,d-sd-4);
+  box(w,baseH-8,d,mat.sofa,x0+w/2,8+(baseH-8)/2,d/2,g);              /* base */
+  [x0+6,x0+w-6].forEach(function(x){[6,d-6].forEach(function(z){box(4,8,4,mat.leg,x,4,z,g);});});
+  var seatW=w-2*armW;
+  var n=seatW>150?3:2, cw=seatW/n;
+  for(var i=0;i<n;i++)box(cw-1.5,12,sd,mat.cush,x0+armW+cw*i+cw/2,baseH+6,backT+sd/2,g);   /* seat cushions */
+  box(w,h-baseH,backT,mat.sofa,x0+w/2,baseH+(h-baseH)/2,backT/2,g);   /* back */
+  if(armW>0){[x0+armW/2,x0+w-armW/2].forEach(function(x){box(armW,(low?sh+4:sh+18)-baseH,d,mat.sofa,x,baseH+((low?sh+4:sh+18)-baseH)/2,d/2,g);});}
+}
+
+var state={};
+function f1(x){return (Math.round(x*10)/10).toFixed(1);}
+function build(){
+  var P=PRESETS[+$('pr').value], SH=$('sh').value;
+  var W=+$('sw').value, D=+$('sd').value, CD=+$('cd').value, GP=+$('gp').value, WL=+$('wl').value, TB=$('tb').value;
+  $('swv').textContent=W+' cm';$('sdv').textContent=D+' cm';$('cdv').textContent=CD+' cm';$('gpv').textContent=GP+' cm';$('wlv').textContent=WL+' cm';
+  buildRoom(WL);
+  clear(dyn);clearLabels();
+  var low=SH==='low', H=low?Math.min(P.h,62):P.h, sh=low?Math.min(P.sh,32):P.sh, sd=Math.min(P.sd,D-14);
+  var x0=DW+GP, armW=low?10:16;
+  var g=new THREE.Group();dyn.add(g);
+  var isL=SH==='lL'||SH==='lR', deepest=isL?CD:D;
+  sofaBlock(x0,W,D,H,sh,sd,armW,low,g);
+  if(isL){
+    var cw=Math.min(90,W*0.42), cx=SH==='lL'?x0:x0+W-cw;
+    box(cw,sh-20,CD-D,mat.sofa,cx+cw/2,8+(sh-20)/2,D+(CD-D)/2,g);
+    box(cw-armW,12,CD-D,mat.cush,cx+cw/2+(SH==='lL'?armW/2:-armW/2),sh-6,D+(CD-D)/2,g);
+  }
+  var x1=x0+W, rest=WL-x1;
+  /* table */
+  var tw=0,td=0,tz0=deepest,tgap=35;
+  if(TB!=='0'){var a=TB.split('x');tw=+a[0];td=+a[1];
+    var tcx=x0+W/2; if(isL)tcx=SH==='lL'?x0+W*0.6:x0+W*0.4;
+    tz0=D+tgap; if(isL)tz0=Math.max(tz0,D+tgap);
+    box(tw,3,td,mat.table,tcx,38,tz0+td/2,dyn);[-1,1].forEach(function(s){[-1,1].forEach(function(u){box(3,36,3,mat.leg,tcx+s*(tw/2-5),18,tz0+td/2+u*(td/2-5),dyn);});});
+  }
+  var frontObj=Math.max(deepest, TB!=='0'?tz0+td:0);
+  var pass=LDK-frontObj, passSofa=LDK-deepest;
+  if(pass>0){var pb=new THREE.Mesh(new THREE.PlaneGeometry(Math.max(W,tw)+40,pass),mat.pass);pb.rotation.x=-Math.PI/2;pb.position.set(x0+W/2,.3,frontObj+pass/2);dyn.add(pb);}
+  /* dimension lines */
+  var y=H+8;
+  line([[x0,y,-2],[x1,y,-2]]);line([[x0,y-6,-2],[x0,y+6,-2]]);line([[x1,y-6,-2],[x1,y+6,-2]]);
+  line([[x1+8,2,0],[x1+8,2,D]]);
+  if(GP>0)line([[DW,3,D+12],[x0,3,D+12]]);
+  if(rest>0)line([[x1,3,D+12],[WL,3,D+12]]);
+  state={P:P,SH:SH,W:W,D:D,H:H,sh:sh,sd:sd,CD:CD,GP:GP,WL:WL,x0:x0,x1:x1,rest:rest,pass:pass,passSofa:passSofa,deepest:deepest,tw:tw,td:td,tz0:tz0,isL:isL,low:low,TB:TB};
+  addLabel('幅 <b>'+W+'</b> cm',new THREE.Vector3((x0+x1)/2,y+8,-2),'dim');
+  addLabel('奥行 <b>'+D+'</b>'+(isL?'（カウチ '+CD+'）':''),new THREE.Vector3(x1+8,4,D/2),'dim');
+  addLabel('座面高 '+sh+'／座面奥行 '+sd,new THREE.Vector3((x0+x1)/2,sh+30,D*0.7));
+  if(GP>0)addLabel('すき間 <b>'+GP+'</b>',new THREE.Vector3((DW+x0)/2,3,D+12),'dim');
+  addLabel((rest>=0?'窓側の余り <b>'+Math.round(rest)+'</b>':'<b>'+Math.round(-rest)+'</b> cm はみ出す'),new THREE.Vector3(x1+Math.max(rest,0)/2+(rest<0?-20:0),3,D+24),'dim');
+  if(pass>0)addLabel('前の通路 約<b>'+Math.round(pass)+'</b> cm',new THREE.Vector3(x0+W/2,1,frontObj+pass/2),'dim');
+  if(TB!=='0')addLabel('テーブル '+tw+'×'+td+'（ソファから'+tgap+'）',new THREE.Vector3((isL&&SH==='lL'?x0+W*0.6:isL?x0+W*0.4:x0+W/2),48,tz0+td/2));
+  addLabel('デスク 180×80',new THREE.Vector3(DW/2,DH+18,DD/2));
+  addLabel('窓（南）',new THREE.Vector3(WL,180,LDK/2));
+  addLabel('洋室の引き戸側（壁から235）',new THREE.Vector3(x0+W/2,4,LDK+6));
+  renderSummary();renderTable();
+}
+
+function renderSummary(){
+  var s=state, fits=s.rest>=0, okPass=s.pass>=60;
+  $('sum').innerHTML=[
+    ['ソファの外形',s.W+'×'+s.deepest,'cm'+(s.isL?'（L字）':'')],
+    ['右壁の残り（デスク・すき間を引いた分）',Math.round(s.WL-180-s.GP),'cm'],
+    ['窓側の余り','<span class="'+(fits?'':'ng')+'">'+Math.round(s.rest)+'</span>','cm'+(fits?'':'／はみ出す')],
+    ['前の通路（ソファの前）','約'+Math.round(s.passSofa),'cm'],
+    ['前の通路（テーブル込み）','<span class="'+(okPass?'':'ng')+'">約'+Math.round(s.pass)+'</span>','cm'+(s.TB==='0'?'／テーブル無し':'')+(okPass?'':'／60未満')],
+    ['座面の高さ・奥行',s.sh+'／'+s.sd,'cm']
+  ].map(function(r){return '<div><div class="k">'+r[0]+'</div><div class="val">'+r[1]+'<small>'+r[2]+'</small></div></div>';}).join('');
+}
+function renderTable(){
+  var s=state;
+  $('ct').innerHTML=PRESETS.filter(function(p){return p.k!=='custom';}).map(function(p){
+    var on=p===s.P?' class="on"':'';
+    return '<tr'+on+'><td>'+p.name+'</td><td class="n">'+p.w+'</td><td class="n">'+p.d+'</td><td class="n">'+p.h+'</td><td class="n">'+p.sh+'</td><td class="n">'+p.sd+'</td><td class="n">'+Math.round(LDK-p.d)+' cm</td><td class="n">'+Math.round(s.WL-180-s.GP-p.w)+' cm</td></tr>';
+  }).join('');
+}
+
+var VIEWS={
+  persp:function(s){return {p:[s.x0+s.W/2-260,280,LDK+260],t:[s.x0+s.W/2,30,LDK/2-20]};},
+  top:function(s){return {p:[s.WL/2,560,LDK/2+1],t:[s.WL/2,0,LDK/2]};},
+  front:function(s){return {p:[s.x0+s.W/2,120,LDK+300],t:[s.x0+s.W/2,50,LDK/2-40]};},
+  seat:function(s){return {p:[s.x0+s.W/2,105,s.D*0.55],t:[s.x0+s.W/2,95,LDK+100]};}
+};
+var curView='persp';
+function setView(v){curView=v;var c=VIEWS[v](state);camera.fov=(v==='seat')?75:42;camera.updateProjectionMatrix();camera.position.set(c.p[0],c.p[1],c.p[2]);controls.target.set(c.t[0],c.t[1],c.t[2]);controls.update();
+  [].forEach.call(document.querySelectorAll('#views button[data-v]'),function(b){b.classList.toggle('on',b.dataset.v===v);});}
+$('views').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
+  if(b.id==='lblBtn'){showLbl=!showLbl;b.textContent=showLbl?'ラベルを隠す':'ラベルを出す';return;}
+  setView(b.dataset.v);});
+$('pr').addEventListener('input',function(){var p=PRESETS[+$('pr').value];$('sw').value=p.w;$('sd').value=Math.round(p.d);build();});
+function resize(){var w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();}
+window.addEventListener('resize',resize);
+['sh','sw','sd','cd','gp','tb','wl'].forEach(function(id){$(id).addEventListener('input',build);});
+build();resize();setView(VIEWS[location.hash.slice(1)]?location.hash.slice(1):'persp');
+(function loop(){requestAnimationFrame(loop);controls.update();renderer.render(scene,camera);placeLabels();})();
+})();
+</script>
+</body>
+</html>
