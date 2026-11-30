@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Desk 3D / animo kudan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;600;800&family=Poppins:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff;--text:#111;--mid:#444;--muted:#888;--line:#e8e8e8;--light:#ccc}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:'Noto Sans JP',sans-serif;font-size:14px;line-height:1.6}
+.wrap{max-width:1100px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:22px;font-weight:800;margin:6px 0 4px;padding-bottom:8px;border-bottom:2px solid var(--text)}
+.sub{color:var(--muted);font-size:12px;margin:0 0 14px}
+.lab{font-family:Poppins,sans-serif;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700;margin:22px 0 8px}
+.ctrl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 18px;margin:0 0 12px}
+.ctrl label{display:block;font-size:11px;color:var(--muted);font-weight:600;margin-bottom:3px}
+.ctrl select,.ctrl input[type=range]{width:100%;font:inherit;font-size:13px}
+.ctrl select{padding:5px 6px;border:1px solid var(--light);border-radius:6px;background:#fff}
+.ctrl .v{font-family:Poppins,sans-serif;font-size:12px;color:var(--text);float:right}
+.views{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.views button{font:inherit;font-size:12px;font-weight:600;background:#fff;border:1px solid var(--line);color:var(--mid);padding:5px 12px;border-radius:999px;cursor:pointer}
+.views button.on{background:#111;border-color:#111;color:#fff}
+#stage{position:relative;width:100%;height:62vh;min-height:340px;max-height:640px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fafafa;touch-action:none}
+#stage canvas{display:block}
+.lbl{position:absolute;transform:translate(-50%,-50%);font-size:11px;line-height:1.35;background:rgba(255,255,255,.92);border:1px solid var(--light);border-radius:4px;padding:2px 6px;white-space:nowrap;pointer-events:none;color:var(--text)}
+.lbl b{font-family:Poppins,sans-serif;font-weight:700}
+.lbl.dim{background:#111;color:#fff;border-color:#111;font-family:Poppins,sans-serif;font-weight:500}
+.lbl.hide{display:none}
+.hint{font-size:11px;color:var(--muted);margin:6px 0 0}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin:4px 0 0}
+.sum>div{background:#fff;padding:10px 12px;border:1px solid var(--line);border-radius:6px}
+.sum .k{font-size:10px;color:var(--muted);font-weight:700;letter-spacing:.06em}
+.sum .val{font-family:Poppins,sans-serif;font-size:18px;font-weight:700}
+.sum .val small{font-family:'Noto Sans JP',sans-serif;font-size:11px;font-weight:400;color:var(--muted);margin-left:4px}
+.sum .ng{text-decoration:underline;text-decoration-thickness:2px}
+.tw{overflow-x:auto;margin:4px 0}
+table{border-collapse:collapse;width:max-content;min-width:100%;font-size:12px}
+th,td{white-space:nowrap;border-bottom:1px solid var(--line);padding:7px 10px;text-align:left}
+th{font-size:10px;letter-spacing:.08em;color:var(--muted);border-bottom:2px solid var(--text)}
+td.n{text-align:right;font-family:Poppins,sans-serif}
+th:first-child,td:first-child{position:sticky;left:0;background:#fff}
+ul.nt{margin:4px 0;padding-left:18px;color:var(--mid);font-size:13px}
+ul.nt li{margin:3px 0}
+a{color:#1f5fbf}
+</style>
+</head>
+<body>
+<div class="wrap">
+<!-- crumbs:start --><style>.wl-crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:6px;max-width:100%;padding:10px 16px;font-family:Poppins,"Noto Sans JP",sans-serif;font-size:11px;font-weight:500;letter-spacing:.04em;line-height:1.4;color:#888;background:#fff;border-bottom:1px solid #eee;position:relative;z-index:5}.wl-crumbs a{color:#888;text-decoration:none}.wl-crumbs a:hover{color:#111;text-decoration:underline}.wl-crumbs .s{color:#ccc}.wl-crumbs .c{color:#111;font-weight:700}@media print{.wl-crumbs{display:none}}</style><nav class="wl-crumbs" aria-label="breadcrumb"><a href="../index.html">24111</a><span class="s">/</span><a href="index.html">housing</a><span class="s">/</span><span class="c">Desk 3D / animo kudan</span></nav><script>if(location.protocol!=="file:"){var c=document.currentScript.previousElementSibling;if(c)c.remove()}</script><script>/* keep-pos: リロードしても見ていた位置（スクロール・タブ・開いた<details>・内側スクロール）を保つ */
+(function(){var ss;try{ss=window.sessionStorage;ss.getItem('x')}catch(e){return}
+try{history.scrollRestoration='manual'}catch(e){}
+var K='wl-pos:'+location.pathname,TAB='[data-view],[data-tab],[role="tab"],.tab,.tab-btn',st={y:0,s:{},t:[]},busy=true,tm;
+function P(el){var p=[];while(el&&el.nodeType===1&&el!==document.body){if(el.id){p.unshift('#'+CSS.escape(el.id));return p.join('>')}
+var i=1,x=el;while((x=x.previousElementSibling))i++;p.unshift(el.tagName.toLowerCase()+':nth-child('+i+')');el=el.parentElement}p.unshift('body');return p.join('>')}
+function Q(q){try{return document.querySelector(q)}catch(e){return null}}
+function save(){if(busy)return;st.y=window.scrollY;st.d=[].map.call(document.querySelectorAll('details'),function(d){return d.open?1:0}).join('');
+try{ss.setItem(K,JSON.stringify(st))}catch(e){}}
+function later(){if(busy)return;clearTimeout(tm);tm=setTimeout(save,150)}
+document.addEventListener('scroll',function(e){var t=e.target;if(t&&t.nodeType===1&&!busy)st.s[P(t)]=t.scrollTop;later()},true);
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest(TAB);if(!b||!e.isTrusted)return;
+var g=P(b.parentElement);st.t=st.t.filter(function(x){return x.g!==g});st.t.push({g:g,p:P(b)});st.t=st.t.slice(-6);later()},true);
+document.addEventListener('toggle',later,true);addEventListener('pagehide',save);
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')save()});
+function stop(){if(busy){busy=false;save()}}
+['wheel','touchstart','keydown','mousedown'].forEach(function(n){addEventListener(n,stop,{capture:true,passive:true})});
+addEventListener('load',function(){var d;try{d=JSON.parse(ss.getItem(K)||'null')}catch(e){}
+var nt;try{nt=performance.getEntriesByType('navigation')[0].type}catch(e){}
+/* リンクで来た時は復元しない（リロード・戻る/進むだけ） */
+if(!d||(nt&&nt!=='reload'&&nt!=='back_forward')){busy=false;return}st=d;st.s=st.s||{};st.t=st.t||[];
+st.t.forEach(function(x){var b=Q(x.p);if(b&&!b.classList.contains('on')&&!b.classList.contains('active')&&b.getAttribute('aria-selected')!=='true')b.click()});
+if(d.d)[].forEach.call(document.querySelectorAll('details'),function(el,i){if(d.d[i]==='1')el.open=true});
+function go(){if(!busy)return;window.scrollTo(0,d.y||0);for(var q in st.s){var el=Q(q);if(el)el.scrollTop=st.s[q]}}
+[0,60,160,320,640,1100,1700].forEach(function(t){setTimeout(go,t)});setTimeout(stop,1800)})})();</script><!-- crumbs:end -->
+<h1>デスク3Dシミュレーション</h1>
+<p class="sub">animo kudan 1001 のLDK右壁沿い。横のメイン1台（Macに直結）＋縦2台（DisplayLinkドック経由）。数字は1cm単位の目安。Added: 2026-11-28 ／ <a href="./index.html#furn">新居ページの家具タブへ</a></p>
+
+<div class="lab">Settings</div>
+<div class="ctrl">
+  <div><label>机の幅（天板）</label><select id="dw"><option value="140">140 cm</option><option value="160">160 cm</option><option value="180" selected>180 cm</option><option value="200">200 cm</option></select></div>
+  <div><label>机の奥行</label><select id="dd"><option value="70">70 cm</option><option value="80" selected>80 cm</option><option value="90">90 cm（E7Q）</option><option value="100">100 cm</option></select></div>
+  <div><label>机の高さ <span class="v" id="dhv"></span></label><input type="range" id="dh" min="64" max="128" step="1" value="72"></div>
+  <div><label>メイン（横）</label><select id="mm"><option value="27k" selected>27インチ 4K</option><option value="32k">32インチ 4K</option><option value="34uw">34インチ ウルトラワイド</option></select></div>
+  <div><label>サブ（縦×2）</label><select id="sm"><option value="24q" selected>24インチ WQHD</option><option value="24f">24インチ フルHD</option><option value="27k">27インチ 4K</option></select></div>
+  <div><label>サブの内向き角度 <span class="v" id="sav"></span></label><input type="range" id="sa" min="0" max="45" step="1" value="30"></div>
+  <div><label>メイン画面の下端（天板から） <span class="v" id="mbv"></span></label><input type="range" id="mb" min="4" max="30" step="1" value="12"></div>
+  <div><label>画面の位置（壁からの距離） <span class="v" id="mzv"></span></label><input type="range" id="mz" min="8" max="45" step="1" value="22"></div>
+</div>
+
+<div class="views" id="views">
+  <button data-v="persp" class="on">斜めから</button><button data-v="eye">座った目線</button><button data-v="front">正面</button><button data-v="top">真上</button><button data-v="side">真横</button><button id="lblBtn">ラベルを隠す</button>
+</div>
+<div id="stage"></div>
+<p class="hint">ドラッグで回転・ピンチ／ホイールで拡大縮小・右ドラッグ（2本指）で移動。床の帯は椅子の後ろの通路（LDK幅235cm＝壁から洋室の引き戸まで、推定値）。</p>
+
+<div class="lab">Summary</div>
+<div class="sum" id="sum"></div>
+
+<div class="lab">Monitors / 1台ずつの寸法</div>
+<div class="tw"><table><thead><tr><th>位置</th><th>機種の想定</th><th>向き</th><th>外形 幅×高さ cm</th><th>画面 幅×高さ cm</th><th>解像度</th><th>macOSの表示幅（looks like）</th><th>ウィンドウ2枚に割ると</th><th>つなぎ方</th></tr></thead><tbody id="mt"></tbody></table></div>
+
+<div class="lab">Notes</div>
+<ul class="nt">
+  <li><b>MacBook Air（M2）は外部モニターを1台しか直接つなげない。</b>メインはMacのUSB-Cポートに直結（いちばん滑らか）、縦2台はDisplayLink対応ドック経由にする想定。</li>
+  <li>DisplayLinkは「DisplayLink Manager」アプリが要り、System Settings → Privacy &amp; Security → "Screen &amp; System Audio Recording" の許可が必要。著作権保護のある動画（Netflix等）はDisplayLink側の画面に映らないことがある。資料・チャット・ブラウザ用の縦画面には十分。</li>
+  <li>外形はベゼル込みの目安（左右計1.4cm・上下計2.4cm）。画面サイズは16:9／21:9の対角線から計算。実際の機種を決めたら数字を差し替える。</li>
+  <li>macOSの表示幅は推奨スケーリングの値（27インチ4K＝2560、32インチ4K＝3008など）。文字を小さくすれば広くなる。</li>
+  <li>机の脚は FlexiSpot E7H（昇降 63.5〜128.5cm）、椅子は Steelcase Leap（奥行62.9cm）の寸法で描いている。</li>
+</ul>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+(function(){
+var IN=2.54;
+function panel(diag,rw,rh){var d=diag*IN,k=d/Math.sqrt(rw*rw+rh*rh);return {w:rw*k,h:rh*k};}
+var MON={
+  '27k':{name:'27インチ 4K',diag:27,r:[16,9],px:[3840,2160],look:[2560,1440]},
+  '32k':{name:'32インチ 4K',diag:32,r:[16,9],px:[3840,2160],look:[3008,1692]},
+  '34uw':{name:'34インチ ウルトラワイド',diag:34,r:[21,9],px:[3440,1440],look:[3440,1440]},
+  '24q':{name:'24インチ WQHD',diag:23.8,r:[16,9],px:[2560,1440],look:[2560,1440]},
+  '24f':{name:'24インチ フルHD',diag:23.8,r:[16,9],px:[1920,1080],look:[1920,1080]}
+};
+var BZW=1.4,BZH=2.4,MD=4.5,GAP=1.0,LDK=235,CHD=62.9,CHW=68.6;
+var $=function(id){return document.getElementById(id);};
+
+/* ---------- three ---------- */
+var stage=$('stage');
+var renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+renderer.setClearColor(0xfafafa);
+stage.appendChild(renderer.domElement);
+var scene=new THREE.Scene();
+var camera=new THREE.PerspectiveCamera(42,1,1,3000);
+var controls=new THREE.OrbitControls(camera,renderer.domElement);
+controls.enableDamping=true;controls.dampingFactor=.12;
+scene.add(new THREE.HemisphereLight(0xffffff,0xb0b0b0,.85));
+var dl=new THREE.DirectionalLight(0xffffff,.55);dl.position.set(-120,260,220);scene.add(dl);
+
+var M=function(c,o){o=o||{};return new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.85,metalness:0},o));};
+var mat={floor:M(0xf1f1ef),wall:M(0xffffff),top:M(0xcbc3b6),leg:M(0x2b2b2b,{roughness:.5}),mon:M(0x1d1d1d,{roughness:.4}),arm:M(0x555555,{roughness:.4}),chair:M(0x6b6b6b),seat:M(0x8a8a8a),pass:new THREE.MeshBasicMaterial({color:0xdcdcdc,transparent:true,opacity:.7}),line:new THREE.LineBasicMaterial({color:0x111111})};
+
+var dyn=new THREE.Group();scene.add(dyn);
+var floor=new THREE.Mesh(new THREE.PlaneGeometry(420,LDK+60),mat.floor);floor.rotation.x=-Math.PI/2;floor.position.set(0,0,(LDK+60)/2-30);scene.add(floor);
+var wall=new THREE.Mesh(new THREE.PlaneGeometry(420,250),mat.wall);wall.position.set(0,125,0);scene.add(wall);
+var wl=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.PlaneGeometry(420,250)),new THREE.LineBasicMaterial({color:0xdddddd}));wl.position.copy(wall.position);scene.add(wl);
+
+function box(w,h,d,m,x,y,z,parent){var b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);b.position.set(x,y,z);(parent||dyn).add(b);return b;}
+function line(pts,parent){var g=new THREE.BufferGeometry().setFromPoints(pts.map(function(p){return new THREE.Vector3(p[0],p[1],p[2]);}));var l=new THREE.Line(g,mat.line);(parent||dyn).add(l);return l;}
+
+/* screen texture with window mock */
+function screenTex(spec,portrait){
+  var lw=portrait?spec.look[1]:spec.look[0], lh=portrait?spec.look[0]:spec.look[1];
+  var W=portrait?512:1024, H=Math.round(W*lh/lw);
+  var c=document.createElement('canvas');c.width=W;c.height=H;var g=c.getContext('2d');
+  g.fillStyle='#e9e9e9';g.fillRect(0,0,W,H);
+  g.fillStyle='#d6d6d6';g.fillRect(0,0,W,H*.025);
+  var pad=W*.012, top=H*.025+pad;
+  function win(x,y,w,h,label){
+    g.fillStyle='#ffffff';g.fillRect(x,y,w,h);g.strokeStyle='#9a9a9a';g.lineWidth=Math.max(1,W/400);g.strokeRect(x,y,w,h);
+    g.fillStyle='#d9d9d9';g.fillRect(x,y,w,Math.max(10,h*.06));
+    g.fillStyle='#bdbdbd';for(var i=1;i<9;i++){g.fillRect(x+w*.08,y+h*(.12+i*.075),w*(.84-(i%3)*.17),Math.max(2,h*.018));}
+    g.fillStyle='#333';g.font='600 '+Math.round(W*(portrait?.075:.042))+'px Poppins, sans-serif';g.textAlign='center';g.textBaseline='middle';
+    g.fillText(label,x+w/2,y+h*.55);
+  }
+  if(portrait){
+    var h1=(H-top-pad*3)*.55;
+    win(pad,top,W-pad*2,h1,lw+'px');
+    win(pad,top+h1+pad,W-pad*2,H-top-h1-pad*3,lw+'px');
+  }else{
+    var w2=(W-pad*3)/2;
+    win(pad,top,w2,H-top-pad*2,Math.round(lw/2)+'px');
+    win(pad*2+w2,top,w2,H-top-pad*2,Math.round(lw/2)+'px');
+  }
+  var t=new THREE.CanvasTexture(c);t.anisotropy=4;return t;
+}
+
+function monitor(spec,portrait){
+  var p=panel(spec.diag,spec.r[0],spec.r[1]);
+  var sw=portrait?p.h:p.w, sh=portrait?p.w:p.h;
+  var ow=sw+BZW, oh=sh+BZH;
+  var g=new THREE.Group();
+  var body=new THREE.Mesh(new THREE.BoxGeometry(ow,oh,MD),mat.mon);body.position.set(0,oh/2,-MD/2);g.add(body);
+  var scr=new THREE.Mesh(new THREE.PlaneGeometry(sw,sh),new THREE.MeshBasicMaterial({map:screenTex(spec,portrait)}));
+  scr.position.set(0,oh/2+(portrait?0:0.4),0.05);g.add(scr);
+  return {g:g,ow:ow,oh:oh,sw:sw,sh:sh};
+}
+
+/* ---------- labels ---------- */
+var labels=[], showLbl=true;
+function addLabel(html,pos,cls){var d=document.createElement('div');d.className='lbl'+(cls?' '+cls:'');d.innerHTML=html;stage.appendChild(d);labels.push({el:d,p:pos.clone()});}
+function clearLabels(){labels.forEach(function(l){l.el.remove();});labels=[];}
+function placeLabels(){
+  var r=stage.getBoundingClientRect(), v=new THREE.Vector3();
+  labels.forEach(function(l){
+    v.copy(l.p).project(camera);
+    var vis=showLbl && v.z<1 && Math.abs(v.x)<1.1 && Math.abs(v.y)<1.1;
+    l.el.classList.toggle('hide',!vis);
+    if(vis){l.el.style.left=((v.x+1)/2*r.width)+'px';l.el.style.top=((1-v.y)/2*r.height)+'px';}
+  });
+}
+
+/* ---------- build ---------- */
+var state={};
+function f1(x){return (Math.round(x*10)/10).toFixed(1);}
+function build(){
+  var DW=+$('dw').value, DD=+$('dd').value, DH=+$('dh').value, SA=+$('sa').value*Math.PI/180, MB=+$('mb').value, MZ=+$('mz').value;
+  var mainS=MON[$('mm').value], sideS=MON[$('sm').value];
+  $('dhv').textContent=DH+' cm';$('sav').textContent=$('sa').value+'°';$('mbv').textContent=MB+' cm';$('mzv').textContent=MZ+' cm';
+  while(dyn.children.length){var o=dyn.children.pop();if(o.geometry)o.geometry.dispose();}
+  clearLabels();
+  var TT=2.5;
+  /* desk */
+  box(DW,TT,DD,mat.top,0,DH-TT/2,DD/2);
+  [-1,1].forEach(function(s){var x=s*(DW/2-12);box(7,DH-TT-4,5,mat.leg,x,(DH-TT-4)/2+4,DD/2);box(6,4,DD-8,mat.leg,x,2,DD/2);});
+  box(DW-30,4,5,mat.leg,0,DH-TT-2,DD/2);
+  /* monitors */
+  var mn=monitor(mainS,false), sd=monitor(sideS,true);
+  var y0=DH+MB-1.2;
+  mn.g.position.set(0,y0,MZ);dyn.add(mn.g);
+  var midY=y0+mn.oh/2, sy0=Math.max(DH+2,midY-sd.oh/2);
+  var L=new THREE.Group(),R=new THREE.Group();
+  L.position.set(-(mn.ow/2+GAP),sy0,MZ);R.position.set(mn.ow/2+GAP,sy0,MZ);
+  var lm=sd.g.clone(),rm=sd.g.clone();lm.position.x=-sd.ow/2;rm.position.x=sd.ow/2;
+  L.add(lm);R.add(rm);L.rotation.y=SA;R.rotation.y=-SA;dyn.add(L);dyn.add(R);
+  /* arm pole */
+  box(4,Math.max(midY+10-DH,20),4,mat.arm,0,DH+Math.max(midY+10-DH,20)/2,6);
+  box(mn.ow*.9,2.5,2.5,mat.arm,0,midY,MZ-MD-3);
+  /* chair (Leap) */
+  var cz=DD+CHD/2-6, ch=new THREE.Group();ch.position.set(0,0,cz);dyn.add(ch);
+  box(50,8,48,mat.seat,0,46,0,ch);box(48,58,6,mat.chair,0,82,CHD/2-10,ch);box(5,36,5,mat.leg,0,26,0,ch);
+  box(CHW-6,3,6,mat.leg,0,5,0,ch);box(6,3,CHD-6,mat.leg,0,5,0,ch);
+  [-1,1].forEach(function(s){box(4,22,4,mat.chair,s*28,58,0,ch);box(8,2,26,mat.chair,s*28,69,-2,ch);});
+  /* passage band */
+  var pz0=DD+CHD-6, pw=LDK-pz0;
+  if(pw>0){var pb=new THREE.Mesh(new THREE.PlaneGeometry(260,pw),mat.pass);pb.rotation.x=-Math.PI/2;pb.position.set(0,.3,pz0+pw/2);dyn.add(pb);}
+  line([[-160,.5,LDK],[160,.5,LDK]]);
+  /* dimension lines */
+  var fy=DH+.5;
+  line([[-DW/2,fy,DD+6],[DW/2,fy,DD+6]]);line([[-DW/2,fy,DD+2],[-DW/2,fy,DD+10]]);line([[DW/2,fy,DD+2],[DW/2,fy,DD+10]]);
+  line([[DW/2+6,fy,0],[DW/2+6,fy,DD]]);
+  line([[DW/2+14,0,DD],[DW/2+14,DH,DD]]);
+  /* geometry numbers */
+  var sideFront=sd.ow*Math.cos(SA), sideFwd=sd.ow*Math.sin(SA);
+  var span=mn.ow+2*GAP+2*sideFront;
+  var front=MZ+sideFwd;
+  var eyeDist=(DD-MZ)+12;
+  var pass=LDK-DD-CHD;
+  state={DW:DW,DD:DD,DH:DH,span:span,front:front,eyeDist:eyeDist,pass:pass,mn:mn,sd:sd,mainS:mainS,sideS:sideS,midY:midY,sy0:sy0,y0:y0,MZ:MZ,SA:SA};
+  /* labels */
+  addLabel('幅 <b>'+DW+'</b> cm',new THREE.Vector3(0,fy,DD+6),'dim');
+  addLabel('奥行 <b>'+DD+'</b>',new THREE.Vector3(DW/2+6,fy,DD/2),'dim');
+  addLabel('高さ <b>'+DH+'</b>',new THREE.Vector3(DW/2+14,DH/2,DD),'dim');
+  addLabel('メイン '+mainS.name+'<br>外形 <b>'+f1(mn.ow)+'×'+f1(mn.oh)+'</b> ／ 画面幅 <b>'+f1(mn.sw)+'</b><br>表示幅 <b>'+mainS.look[0]+'px</b>',new THREE.Vector3(0,y0+mn.oh+16,MZ));
+  var lp=new THREE.Vector3(-(mn.ow/2+GAP+sideFront+22),sy0+sd.oh*.45,MZ+sideFwd), rp=lp.clone();rp.x=-lp.x;
+  var sl='縦 '+sideS.name+'<br>外形 <b>'+f1(sd.ow)+'×'+f1(sd.oh)+'</b> ／ 画面幅 <b>'+f1(sd.sw)+'</b><br>表示幅 <b>'+sideS.look[1]+'px</b>';
+  addLabel(sl,lp);addLabel(sl,rp);
+  addLabel('モニター全体 <b>'+f1(span)+'</b> cm',new THREE.Vector3(0,Math.max(y0+mn.oh,sy0+sd.oh)+38,MZ),'dim');
+  if(pw>0)addLabel('通路 約<b>'+Math.round(pass)+'</b> cm',new THREE.Vector3(0,1,pz0+pw/2),'dim');
+  addLabel('椅子 Leap 奥行62.9',new THREE.Vector3(0,118,cz));
+  addLabel('洋室の引き戸側（壁から235）',new THREE.Vector3(-120,4,LDK));
+  renderSummary();renderTable();
+}
+
+function renderSummary(){
+  var s=state, fit=s.span<=s.DW, deep=s.front<=s.DD-20;
+  var eyeTop=s.y0+s.mn.oh;
+  $('sum').innerHTML=[
+    ['机（天板）',s.DW+'×'+s.DD,'cm'],
+    ['モニター全体の幅（正面から）','<span class="'+(fit?'':'ng')+'">'+f1(s.span)+'</span>','cm／机'+(fit?'に収まる':'からはみ出す')],
+    ['机の左右の余り',f1(Math.max(0,(s.DW-s.span)/2)),'cm ずつ'],
+    ['サブの手前の端（壁から）','<span class="'+(deep?'':'ng')+'">'+f1(s.front)+'</span>','cm／手前に'+f1(s.DD-s.front)+'cm空く'],
+    ['目からメイン画面まで','約'+Math.round(s.eyeDist),'cm（机の端から12cm下がって座る想定）'],
+    ['メイン画面の上端（床から）',Math.round(eyeTop),'cm（座った目の高さ 約115〜125）'],
+    ['椅子の後ろの通路','約'+Math.round(s.pass),'cm（LDK幅235は推定）']
+  ].map(function(r){return '<div><div class="k">'+r[0]+'</div><div class="val">'+r[1]+'<small>'+r[2]+'</small></div></div>';}).join('');
+}
+function renderTable(){
+  var s=state;
+  function row(pos,spec,o,portrait,conn){
+    var lw=portrait?spec.look[1]:spec.look[0], px=portrait?spec.px[1]+'×'+spec.px[0]:spec.px[0]+'×'+spec.px[1];
+    return '<tr><td>'+pos+'</td><td>'+spec.name+'</td><td>'+(portrait?'縦':'横')+'</td><td class="n">'+f1(o.ow)+' × '+f1(o.oh)+'</td><td class="n">'+f1(o.sw)+' × '+f1(o.sh)+'</td><td class="n">'+px+'</td><td class="n">'+lw+' px</td><td class="n">'+(portrait?'上下に2枚（幅 '+lw+'px のまま）':'左右に2枚 → 1枚 '+Math.round(lw/2)+' px')+'</td><td>'+conn+'</td></tr>';
+  }
+  $('mt').innerHTML=row('左',s.sideS,s.sd,true,'DisplayLinkドック')+row('中央',s.mainS,s.mn,false,'MacのUSB-Cに直結')+row('右',s.sideS,s.sd,true,'DisplayLinkドック');
+}
+
+/* ---------- camera ---------- */
+var VIEWS={
+  persp:function(s){return {p:[-190,230,300],t:[0,s.DH+22,s.DD/2+10]};},
+  eye:function(s){return {p:[0,120,s.DD+12],t:[0,s.midY,s.MZ]};},
+  front:function(s){return {p:[0,s.DH+40,360],t:[0,s.DH+25,s.DD/2]};},
+  top:function(s){return {p:[0,430,s.DD+61],t:[0,0,s.DD+60]};},
+  side:function(s){return {p:[340,s.DH+30,s.DD+40],t:[0,s.DH,s.DD+40]};}
+};
+var curView='persp';
+function setView(v){curView=v;var c=VIEWS[v](state);camera.fov=(v==='eye')?80:42;camera.updateProjectionMatrix();camera.position.set(c.p[0],c.p[1],c.p[2]);controls.target.set(c.t[0],c.t[1],c.t[2]);controls.update();
+  [].forEach.call(document.querySelectorAll('#views button[data-v]'),function(b){b.classList.toggle('on',b.dataset.v===v);});}
+$('views').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
+  if(b.id==='lblBtn'){showLbl=!showLbl;b.textContent=showLbl?'ラベルを隠す':'ラベルを出す';return;}
+  setView(b.dataset.v);});
+
+function resize(){var w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();}
+window.addEventListener('resize',resize);
+['dw','dd','dh','mm','sm','sa','mb','mz'].forEach(function(id){$(id).addEventListener('input',build);});
+build();resize();setView(VIEWS[location.hash.slice(1)]?location.hash.slice(1):'persp');
+(function loop(){requestAnimationFrame(loop);controls.update();renderer.render(scene,camera);placeLabels();})();
+})();
+</script>
+</body>
+</html>
