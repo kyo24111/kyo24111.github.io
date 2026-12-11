@@ -80,6 +80,7 @@ Dwarkesh系ファイルは5セクション構成：原文（verbatim）／英語
 
 | ファイル | 種別 | 題名 | 公開日 | 依頼日 |
 |--------|------|------|--------|--------|
+| [261211_ilb_flapping_airplanes_gpu_waste.html](261211_ilb_flapping_airplanes_gpu_waste.html) | Podcast | なぜ全GPUは思ったより無駄にしているのか — データ効率1万倍の賭けとメガカーネル（Invest Like the Best × Flapping Airplanes／Ben & Asher Spector） | 2026-12-10 | 2026-12-11 |
 | [261021_deepmind_gemini4_argon_cornhole.html](261021_deepmind_gemini4_argon_cornhole.html) | YouTube | Gemini 4 Argon、動画を見てヒューマノイドに豆袋投げを覚えさせる — robotics市場の今・狙い・難しさ（Google DeepMind × Apptronik Apollo 2） | 2026-10-13 | 2026-10-21 |
 | [261016_pivot_tamura_370tn_power.html](261016_pivot_tamura_370tn_power.html) | YouTube | 高市370兆円投資の罠 — AIより電力にもっと張れ（AIの正体は8割ハードウェア・電力は分母・撤退基準）（PIVOT × 田村耕太郎） | 2026-10-12 | 2026-10-16 |
 | [261015_blackstone_masayoshi_son.html](261015_blackstone_masayoshi_son.html) | YouTube | 孫正義、ブラックストーンに登場 — 「これまでの全部はウォームアップ」・超知能・ロボット・70%の法則（Inside Blackstone × Christine Anderson／Debrief Steve Schwarzman） | 2026-10-13 | 2026-10-15 |
