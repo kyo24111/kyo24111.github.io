@@ -1820,4 +1820,5 @@ window.TERMS = [
   { id:"bitcoin-trader", en:"bitcoin trader", ja:"ビットコイントレーダー", field:"finance", sub:"crypto", def:"A person who buys and sells bitcoin, often short-term, to profit from price moves.", src:"", note:"チャットで英語入力（元々はダッツという名前でbitcoin trader）", known:true, added:"2026-12-12" },
   { id:"skill", en:"skill", ja:"スキル（AIエージェントが必要な時に読み込む手順書）", field:"general", sub:"ai", def:"A packaged set of instructions and tools that an AI agent loads only when the task calls for it.", src:"", note:"チャットで英語入力（skillにできるところは全体的に大改修して）", known:true, added:"2026-12-15" },
   { id:"agentic", en:"agentic", ja:"自律的に動く（エージェント型の）", field:"business", sub:"ai", def:"Acting on its own toward a goal: an AI that finds, decides and proposes the next step instead of waiting for instructions.", src:"", note:"チャットで英語入力", known:true, added:"2026-12-15" },
+  { id:"credit", en:"credit", ja:"クレジット（前払い残高）", field:"business", sub:"saas", def:"Prepaid balance that a service draws down as you use it, e.g. API credits.", src:"", note:"チャットで英語入力（api credit）", known:true, added:"2026-12-15" },
 ];
