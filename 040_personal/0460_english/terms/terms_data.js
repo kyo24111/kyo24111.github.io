@@ -1824,4 +1824,5 @@ window.TERMS = [
   { id:"done-is-better-than-perfect", en:"done is better than perfect", ja:"完璧より完了（Kyo の呼び方：ダンベタ）", alt:["ダンベタ"], field:"business", sub:"general", def:"Finishing and shipping something is more valuable than polishing it forever.", src:"", note:"チャットで英語入力。Kyoは略して「ダンベタ」と言う", known:true, added:"2026-12-15" },
   { id:"deadline", en:"deadline", ja:"締切・期限", field:"general", sub:"business", def:"The latest time or date by which something must be finished.", src:"", note:"チャットで英語入力", known:true, added:"2026-12-16" },
   { id:"invite", en:"invite", ja:"招待する（カレンダー招待）", field:"general", sub:"business", def:"To ask someone to join an event; in a calendar, to add them as a guest so they get the event.", src:"", note:"チャットで英語入力", known:true, added:"2026-12-16" },
+  { id:"tier", en:"tier", ja:"階層・ランク", field:"business", sub:"sales", def:"A level or rank in a system, such as A/B/C tiers of sales members by skill.", src:"", note:"チャットで英語入力（C tier のメンバー）", known:true, added:"2026-12-16" },
 ];
