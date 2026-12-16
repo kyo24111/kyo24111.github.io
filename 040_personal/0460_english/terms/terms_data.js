@@ -1825,4 +1825,5 @@ window.TERMS = [
   { id:"deadline", en:"deadline", ja:"締切・期限", field:"general", sub:"business", def:"The latest time or date by which something must be finished.", src:"", note:"チャットで英語入力", known:true, added:"2026-12-16" },
   { id:"invite", en:"invite", ja:"招待する（カレンダー招待）", field:"general", sub:"business", def:"To ask someone to join an event; in a calendar, to add them as a guest so they get the event.", src:"", note:"チャットで英語入力", known:true, added:"2026-12-16" },
   { id:"tier", en:"tier", ja:"階層・ランク", field:"business", sub:"sales", def:"A level or rank in a system, such as A/B/C tiers of sales members by skill.", src:"", note:"チャットで英語入力（C tier のメンバー）", known:true, added:"2026-12-16" },
+  { id:"retrieval", en:"retrieval", ja:"検索・取り出し", field:"tech", sub:"ai", def:"The step of finding and pulling out the relevant documents or data from a store, before an AI uses them to answer.", src:"", note:"チャットで英語入力（RAGのR）", known:true, added:"2026-12-16" },
 ];
