@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>繊維 — industry 261216</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../_shared/research_tabs.css">
+  <style>
+    :root {
+      --bg:#ffffff; --surface:#f5f5f5; --card:#f0f0f0;
+      --border:#d8d8d8; --accent:#111111; --text:#1a1a1a;
+      --muted:#666666; --subtle:#999999;
+    }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { font-family:'Noto Sans JP', sans-serif; background:var(--bg); color:var(--text); line-height:1.75; }
+    .wrap { max-width:860px; margin:0 auto; padding:60px 24px 100px; }
+
+    .crumb { display:flex; flex-wrap:wrap; align-items:center; gap:7px; font-family:'Poppins',sans-serif; font-size:11px; font-weight:500; letter-spacing:.06em; margin-bottom:26px; }
+    .crumb a { color:var(--subtle); text-decoration:none; transition:color .15s; }
+    .crumb a:hover { color:var(--accent); }
+    .crumb .sep { color:var(--border); }
+    .crumb .cur { color:var(--accent); font-weight:700; }
+
+    .hero { background:var(--accent); color:#fff; border-radius:16px; padding:48px 44px; margin-bottom:34px; }
+    @media(max-width:560px){ .hero { padding:34px 24px; } }
+    .hero-eyebrow { font-family:'Poppins',sans-serif; font-size:11px; font-weight:600; letter-spacing:2.5px; text-transform:uppercase; color:rgba(255,255,255,0.45); margin-bottom:14px; }
+    .hero h1 { font-family:'Poppins',sans-serif; font-size:40px; font-weight:700; line-height:1.1; margin-bottom:6px; letter-spacing:-.02em; }
+    @media(max-width:560px){ .hero h1 { font-size:30px; } }
+    .hero-sub { font-size:13px; color:rgba(255,255,255,0.55); margin-bottom:30px; line-height:1.7; }
+    .kv { display:grid; grid-template-columns:repeat(4,1fr); gap:20px; }
+    @media(max-width:640px){ .kv { grid-template-columns:repeat(2,1fr); } }
+    .kv-label { font-size:10px; font-weight:600; letter-spacing:1.5px; text-transform:uppercase; color:rgba(255,255,255,0.4); margin-bottom:6px; }
+    .kv-val { font-family:'Poppins',sans-serif; font-size:19px; font-weight:700; color:#fff; line-height:1.15; }
+    .kv-note { font-size:11px; color:rgba(255,255,255,0.35); margin-top:4px; line-height:1.5; }
+
+    /* セクター内ページ切替 */
+    .pager { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:40px; }
+    .pager a { font-family:'Poppins',sans-serif; font-size:11.5px; font-weight:600; letter-spacing:.02em; text-decoration:none; color:var(--muted); border:1px solid var(--border); border-radius:999px; padding:6px 14px; transition:all .13s; }
+    .pager a:hover { border-color:#888; color:var(--accent); }
+    .pager a.on { background:var(--accent); border-color:var(--accent); color:#fff; }
+
+    .toc { background:var(--surface); border-radius:12px; padding:24px 28px; margin-bottom:56px; }
+    .toc-title { font-family:'Poppins',sans-serif; font-size:10px; font-weight:600; letter-spacing:2px; text-transform:uppercase; color:var(--subtle); margin-bottom:14px; }
+    .toc ol { list-style:none; display:grid; grid-template-columns:repeat(2,1fr); gap:6px 32px; }
+    @media(max-width:520px){ .toc ol { grid-template-columns:1fr; } }
+    .toc li { font-size:13px; color:var(--muted); }
+    .toc li a { color:inherit; text-decoration:none; }
+    .toc li a:hover { color:var(--accent); }
+    .toc-num { font-family:'Poppins',sans-serif; font-size:11px; font-weight:600; color:var(--subtle); margin-right:8px; }
+
+
+    /* ===== SIDE NAV (Wikipedia風・scroll-spy) ===== */
+    .side-nav { position:fixed; left:20px; top:84px; width:216px; max-height:calc(100vh - 162px); overflow-y:auto; padding:12px 0 32px; z-index:10; scrollbar-width:thin; }
+    .side-nav::-webkit-scrollbar { width:4px; }
+    .side-nav::-webkit-scrollbar-thumb { background:var(--border); border-radius:2px; }
+    @media (max-width:1320px) { .side-nav { display:none; } }
+    .side-nav-title { font-family:'Poppins',sans-serif; font-size:10.5px; font-weight:700; letter-spacing:.16em; text-transform:uppercase; color:var(--subtle); padding-left:14px; margin-bottom:8px; }
+    .side-nav-list { list-style:none; padding:0; margin:0; }
+    .side-nav-link { display:block; color:#b4b4b4; text-decoration:none; padding:6px 8px 6px 14px; border-left:2px solid transparent; font-size:12px; line-height:1.45; transition:color .15s, border-color .15s, background .15s; }
+    .side-nav-link:hover { color:var(--text); border-left-color:var(--border); }
+    .side-nav-link.active { color:var(--accent); font-weight:700; border-left-color:var(--accent); background:var(--surface); }
+    .side-nav-num { font-family:'Poppins',sans-serif; font-size:10.5px; color:var(--subtle); margin-right:6px; }
+    .sec { scroll-margin-top:76px; }
+    html { scroll-behavior:smooth; }
+
+    .sec { margin-bottom:60px; }
+    .sec-label { display:flex; align-items:center; gap:10px; margin-bottom:20px; }
+    .num { font-family:'Poppins',sans-serif; font-size:11px; font-weight:700; background:var(--accent); color:#fff; padding:3px 9px; border-radius:4px; }
+    .sec-title { font-family:'Poppins',sans-serif; font-size:18px; font-weight:700; color:var(--accent); }
+    @media(max-width:520px){ .sec-title { font-size:15.5px; } }
+
+    .sub-h { font-family:'Poppins',sans-serif; font-size:14px; font-weight:700; color:var(--accent); margin:28px 0 12px; padding-bottom:8px; border-bottom:1px solid var(--border); }
+
+    p { margin-bottom:14px; font-size:14px; }
+    a.il { color:inherit; }
+
+    .t-scroll { overflow-x:auto; -webkit-overflow-scrolling:touch; margin-bottom:20px; }
+    .t { width:100%; border-collapse:collapse; font-size:13.5px; }
+    /* 狭い画面では潰さずに横スクロールさせる */
+    .t-scroll .t { min-width:560px; }
+    @media(max-width:620px){
+      .t-scroll { border:1px solid var(--border); border-radius:10px; }
+      .t-scroll .t th:first-child, .t-scroll .t td:first-child { position:sticky; left:0; background:var(--bg); }
+      .t-scroll .t th:first-child { background:var(--surface); }
+    }
+    .t th { background:var(--surface); color:var(--muted); font-weight:600; text-align:left; padding:10px 14px; border-bottom:1px solid var(--border); font-size:12px; white-space:nowrap; }
+    .t td { padding:10px 14px; border-bottom:1px solid var(--card); color:var(--text); vertical-align:top; }
+    .t tr:last-child td { border-bottom:none; }
+    .t strong { color:var(--accent); }
+    .t .nw { white-space:nowrap; }
+
+    .callout { background:var(--surface); border-left:3px solid var(--accent); border-radius:0 10px 10px 0; padding:18px 22px; margin-bottom:20px; font-size:13.5px; line-height:1.85; }
+
+    /* バリューチェーン */
+    .vchain { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:8px; margin-bottom:22px; }
+    .vstep { border:1px solid var(--border); border-radius:10px; overflow:hidden; }
+    .vstep-h { background:var(--accent); color:#fff; padding:8px 12px; }
+    .vstep-n { font-family:'Poppins',sans-serif; font-size:8px; font-weight:700; letter-spacing:.12em; color:rgba(255,255,255,.45); }
+    .vstep-t { font-family:'Poppins',sans-serif; font-size:12px; font-weight:700; letter-spacing:.02em; }
+    .vstep-b { padding:11px 12px; font-size:11.5px; color:var(--muted); line-height:1.7; }
+
+    /* カード群 */
+    .cards { display:grid; grid-template-columns:repeat(2,1fr); gap:14px; margin-bottom:20px; }
+    @media(max-width:560px){ .cards { grid-template-columns:1fr; } }
+    .card { border:1px solid var(--border); border-radius:12px; padding:18px 20px; }
+    .card-n { font-family:'Poppins',sans-serif; font-size:14px; font-weight:700; color:var(--accent); margin-bottom:3px; }
+    .card-m { font-size:11px; color:var(--subtle); margin-bottom:9px; }
+    .card-d { font-size:12.5px; color:var(--muted); line-height:1.75; }
+    .tags { display:flex; gap:5px; flex-wrap:wrap; margin-top:10px; }
+    .tag { font-family:'Poppins',sans-serif; font-size:9.5px; font-weight:600; padding:2px 8px; border-radius:4px; background:var(--surface); border:1px solid var(--border); color:var(--muted); }
+    .tag.on { background:var(--accent); color:#fff; border-color:var(--accent); }
+
+    /* クロスリンク */
+    .xlink { border:1px solid var(--border); border-radius:12px; padding:18px 20px; margin-bottom:20px; }
+    .xlink-t { font-family:'Poppins',sans-serif; font-size:10px; font-weight:700; letter-spacing:1.6px; text-transform:uppercase; color:var(--subtle); margin-bottom:12px; }
+    .xlink ul { list-style:none; display:grid; grid-template-columns:repeat(2,1fr); gap:7px 20px; }
+    @media(max-width:560px){ .xlink ul { grid-template-columns:1fr; } }
+    .xlink li { font-size:12.5px; line-height:1.6; }
+    .xlink li a { color:var(--accent); text-decoration:none; border-bottom:1px solid var(--border); }
+    .xlink li a:hover { border-bottom-color:var(--accent); }
+    .xlink li span { color:var(--subtle); font-size:11.5px; }
+
+    .info-box { background:var(--surface); border-radius:10px; padding:20px 22px; font-size:13.5px; line-height:1.9; }
+    .info-box ul { list-style:none; }
+    .info-box ul li::before { content:'—'; color:var(--subtle); margin-right:8px; }
+    .info-box a { color:inherit; }
+
+    .sources { margin-top:72px; padding-top:28px; border-top:1px solid var(--border); }
+    .sources-title { font-family:'Poppins',sans-serif; font-size:10px; font-weight:700; letter-spacing:2px; text-transform:uppercase; color:var(--subtle); margin-bottom:14px; }
+    .sources ul { list-style:none; font-size:12px; color:var(--subtle); line-height:2; }
+</style>
+  <style>
+body{padding-top:56px!important;padding-bottom:68px!important}
+.snav{position:fixed;top:0;left:0;right:0;height:56px;background:#111;display:flex;align-items:center;justify-content:space-between;padding:0 28px;z-index:9999;font-family:'Poppins',sans-serif}
+.snav-logo{color:#fff;text-decoration:none;font-size:13px;font-weight:700;letter-spacing:.02em;transition:opacity .15s}
+.snav-logo:hover{opacity:.6}
+.snav-btn{background:none;border:none;cursor:pointer;padding:6px;display:flex;flex-direction:column;gap:5px}
+.snav-btn span{display:block;width:20px;height:1.5px;background:#fff;transition:all .2s ease}
+.snav-btn.open span:nth-child(1){transform:translateY(6.5px) rotate(45deg)}
+.snav-btn.open span:nth-child(2){opacity:0}
+.snav-btn.open span:nth-child(3){transform:translateY(-6.5px) rotate(-45deg)}
+.snav-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9998;cursor:pointer}
+.snav-overlay.open{display:block}
+.snav-panel{position:fixed;top:0;right:0;bottom:0;width:min(260px,80vw);background:#111;z-index:9999;transform:translateX(100%);transition:transform .25s ease;padding:68px 32px 72px;font-family:'Poppins',sans-serif;overflow-y:auto}
+.snav-panel.open{transform:translateX(0)}
+.snav-sec{margin-bottom:28px}
+.snav-sec-label{font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.28);margin-bottom:8px}
+.snav-a{display:block;color:rgba(255,255,255,.8);text-decoration:none;font-size:13px;font-weight:600;padding:5px 0;letter-spacing:-.01em;transition:color .12s}
+.snav-a:hover{color:#fff}
+.snav-footer{position:fixed;bottom:0;left:0;right:0;height:62px;background:#111;border-top:1px solid #222;display:flex;align-items:center;justify-content:center;padding:0 28px;font-family:'Poppins',sans-serif;z-index:9997}
+.snav-footer-sns{display:flex;gap:20px}
+.snav-footer-sns a{color:rgba(255,255,255,.4);text-decoration:none;font-size:11px;font-weight:500;letter-spacing:.06em;transition:color .15s}
+.snav-footer-sns a:hover{color:rgba(255,255,255,.9)}
+  </style>
+
+  <style>
+    /* ---- TL;DR / Main tabs (2026-10-25) ---- */
+    .hero-updated{font-family:'Poppins',sans-serif;font-size:11px;color:rgba(255,255,255,.6);margin:6px 0 18px;letter-spacing:.04em}
+    .sec{scroll-margin-top:112px}
+    .sec-jp{font-size:16px;font-weight:700;color:var(--accent);line-height:1.5;margin:-10px 0 4px}
+    .sec-updated{font-family:'Poppins',sans-serif;font-size:10.5px;color:var(--subtle);letter-spacing:.04em;margin-bottom:18px}
+    .pane[data-pane="tldr"] .sec{margin-bottom:44px}
+    .pane[data-pane="tldr"] .sec-label{margin-bottom:14px}
+    .verdict a.more{color:#fff;border-bottom-color:#fff}
+    .upd{font-size:11px;color:var(--subtle);margin-top:14px}
+    .ov-note{font-size:12px;color:var(--subtle)}
+    .card-l{font-size:11.5px;color:var(--subtle);line-height:1.7;margin-top:8px}
+    @media(max-width:640px){.hero h1{font-size:28px}.cards{grid-template-columns:1fr}}
+  </style>
+  <style>
+    /* ---- textile page extras (2026-12-16) ---- */
+    .t td{white-space:nowrap}
+    .t-scroll .t{width:max-content;min-width:100%}
+    .t td.r{text-align:right;font-family:'Poppins',sans-serif}
+    .unv{display:inline-block;font-size:10px;font-weight:600;color:var(--subtle);border:1px dashed var(--border);border-radius:4px;padding:0 6px;margin-left:4px;vertical-align:1px}
+    .lst{list-style:none;margin:0 0 20px;border-top:1px solid var(--border)}
+    .lst li{padding:10px 2px;border-bottom:1px solid var(--border);font-size:13.5px;line-height:1.8}
+    .lst li b{color:var(--accent)}
+    .qa-q{font-weight:700;font-size:14.5px;margin:26px 0 8px;color:var(--accent)}
+    .qa-q span{font-family:'Poppins',sans-serif;background:var(--accent);color:#fff;font-size:10.5px;padding:2px 7px;border-radius:4px;margin-right:8px}
+    .note-s{font-size:11.5px;color:var(--subtle);margin:-8px 0 18px}
+    .smile{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:6px 0 18px}
+    .smile .sm{border:1px solid var(--border);border-radius:10px;padding:10px 10px 12px;font-size:11.5px;line-height:1.6;color:var(--muted)}
+    .smile .sm b{display:block;color:var(--accent);font-size:12.5px;margin-bottom:2px}
+    .smile .sm .lv{font-family:'Poppins',sans-serif;font-size:10px;font-weight:700;letter-spacing:.08em;color:var(--subtle);margin-bottom:4px}
+    .smile .sm.hi{background:var(--surface);border-color:#999}
+    @media(max-width:640px){.smile{grid-template-columns:1fr 1fr}}
+  </style>
+</head>
+<body>
+<!-- crumbs:start --><style>.wl-crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:6px;max-width:100%;padding:10px 16px;font-family:Poppins,"Noto Sans JP",sans-serif;font-size:11px;font-weight:500;letter-spacing:.04em;line-height:1.4;color:#888;background:#fff;border-bottom:1px solid #eee;position:relative;z-index:5}.wl-crumbs a{color:#888;text-decoration:none}.wl-crumbs a:hover{color:#111;text-decoration:underline}.wl-crumbs .s{color:#ccc}.wl-crumbs .c{color:#111;font-weight:700}@media print{.wl-crumbs{display:none}}</style><nav class="wl-crumbs" aria-label="breadcrumb"><a href="../../../index.html">24111</a><span class="s">/</span><a href="../../index.html">research</a><span class="s">/</span><a href="../index.html">industry</a><span class="s">/</span><a href="index.html">textile</a><span class="s">/</span><span class="c">繊維</span></nav><script>if(location.protocol!=="file:"){var c=document.currentScript.previousElementSibling;if(c)c.remove()}</script><script>/* keep-pos: リロードしても見ていた位置（スクロール・タブ・開いた<details>・内側スクロール）を保つ */
+(function(){var ss;try{ss=window.sessionStorage;ss.getItem('x')}catch(e){return}
+try{history.scrollRestoration='manual'}catch(e){}
+var K='wl-pos:'+location.pathname,TAB='[data-view],[data-tab],[role="tab"],.tab,.tab-btn',st={y:0,s:{},t:[]},busy=true,tm;
+function P(el){var p=[];while(el&&el.nodeType===1&&el!==document.body){if(el.id){p.unshift('#'+CSS.escape(el.id));return p.join('>')}
+var i=1,x=el;while((x=x.previousElementSibling))i++;p.unshift(el.tagName.toLowerCase()+':nth-child('+i+')');el=el.parentElement}p.unshift('body');return p.join('>')}
+function Q(q){try{return document.querySelector(q)}catch(e){return null}}
+function save(){if(busy)return;st.y=window.scrollY;st.d=[].map.call(document.querySelectorAll('details'),function(d){return d.open?1:0}).join('');
+try{ss.setItem(K,JSON.stringify(st))}catch(e){}}
+function later(){if(busy)return;clearTimeout(tm);tm=setTimeout(save,150)}
+document.addEventListener('scroll',function(e){var t=e.target;if(t&&t.nodeType===1&&!busy)st.s[P(t)]=t.scrollTop;later()},true);
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest(TAB);if(!b||!e.isTrusted)return;
+var g=P(b.parentElement);st.t=st.t.filter(function(x){return x.g!==g});st.t.push({g:g,p:P(b)});st.t=st.t.slice(-6);later()},true);
+document.addEventListener('toggle',later,true);addEventListener('pagehide',save);
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')save()});
+function stop(){if(busy){busy=false;save()}}
+['wheel','touchstart','keydown','mousedown'].forEach(function(n){addEventListener(n,stop,{capture:true,passive:true})});
+addEventListener('load',function(){var d;try{d=JSON.parse(ss.getItem(K)||'null')}catch(e){}
+var nt;try{nt=performance.getEntriesByType('navigation')[0].type}catch(e){}
+/* リンクで来た時は復元しない（リロード・戻る/進むだけ） */
+if(!d||(nt&&nt!=='reload'&&nt!=='back_forward')){busy=false;return}st=d;st.s=st.s||{};st.t=st.t||[];
+st.t.forEach(function(x){var b=Q(x.p);if(b&&!b.classList.contains('on')&&!b.classList.contains('active')&&b.getAttribute('aria-selected')!=='true')b.click()});
+if(d.d)[].forEach.call(document.querySelectorAll('details'),function(el,i){if(d.d[i]==='1')el.open=true});
+function go(){if(!busy)return;window.scrollTo(0,d.y||0);for(var q in st.s){var el=Q(q);if(el)el.scrollTop=st.s[q]}}
+[0,60,160,320,640,1100,1700].forEach(function(t){setTimeout(go,t)});setTimeout(stop,1800)})})();</script><!-- crumbs:end -->
+<div class="snav">
+  <a class="snav-logo" href="/index.html">24111</a>
+  <button class="snav-btn" id="snavBtn" onclick="snavToggle()" aria-label="menu"><span></span><span></span><span></span></button>
+</div>
+<div class="snav-overlay" id="snavOverlay" onclick="snavToggle()"></div>
+<nav class="snav-panel" id="snavPanel">
+  <a class="snav-a" href="/index.html" style="opacity:.5;margin-bottom:20px;padding-bottom:20px;border-bottom:1px solid rgba(255,255,255,.1)">home</a>
+  <div class="snav-sec">
+    <div class="snav-sec-label">Ideas</div>
+    <a class="snav-a" href="/01_business_ideas/index.html">business ideas</a>
+  </div>
+  <div class="snav-sec">
+    <div class="snav-sec-label">Research</div>
+    <a class="snav-a" href="/030_research/032_geo-history/index.html">geo-history</a>
+    <a class="snav-a" href="/030_research/033_legend/index.html">legend</a>
+    <a class="snav-a" href="/030_research/035_company/index.html">company</a>
+    <a class="snav-a" href="/030_research/036_industry/index.html">industry</a>
+    <a class="snav-a" href="/030_research/037_net_search/index.html">net search</a>
+    <a class="snav-a" href="/030_research/039_startup_news/index.html">startup news</a>
+  </div>
+  <div class="snav-sec">
+    <div class="snav-sec-label">Personal</div>
+    <a class="snav-a" href="/040_personal/profile/profile.html">profile</a>
+    <a class="snav-a" href="/040_personal/0411_books/books.html">books</a>
+    <a class="snav-a" href="/040_personal/0420_health/260419_health.html">health</a>
+    <a class="snav-a" href="/040_personal/0451_travel/flight_record/flight_record.html">flights</a>
+  </div>
+</nav>
+<script>function snavToggle(){document.getElementById('snavBtn').classList.toggle('open');document.getElementById('snavPanel').classList.toggle('open');document.getElementById('snavOverlay').classList.toggle('open')}</script>
+<aside class="side-nav" id="sideNav" aria-label="目次"></aside>
+<div class="wrap" data-terms-root>
+
+
+  <div class="hero">
+    <div class="hero-eyebrow">Industry Sector — 261216</div>
+    <h1>Textiles &amp; Fibers / 繊維</h1>
+    <div class="hero-updated">Created: 2026-12-16 ／ Last updated: 2026-12-16</div>
+    <div class="hero-sub">分子を糸にし、糸を布にし、布を服や部品にする産業。日本は服をほとんど作らなくなったが、服や飛行機を作るための素材と機械で世界に残っている。</div>
+    <div class="kv">
+      <div class="kv-item">
+        <div class="kv-label">世界の繊維生産</div>
+        <div class="kv-val">1.39億t</div>
+        <div class="kv-note">2025年 / 過去最高</div>
+      </div>
+      <div class="kv-item">
+        <div class="kv-label">ポリエステルの比率</div>
+        <div class="kv-val">59%</div>
+        <div class="kv-note">8,250万t。うち88%が新品の石油由来</div>
+      </div>
+      <div class="kv-item">
+        <div class="kv-label">日本の服の輸入比率</div>
+        <div class="kv-val">98.6%</div>
+        <div class="kv-note">2024年 / 数量ベース</div>
+      </div>
+      <div class="kv-item">
+        <div class="kv-label">東レの炭素繊維シェア</div>
+        <div class="kv-val">28%</div>
+        <div class="kv-note">世界1位 / 自社IR 2026-06</div>
+      </div>
+    </div>
+  </div>
+
+<div class="ptabs" data-tabbar role="tablist">
+  <button type="button" class="on" data-tab="tldr">TL;DR</button>
+  <button type="button" data-tab="main">Main</button>
+</div>
+
+<div class="pane" data-pane="tldr">
+
+<div class="sec" id="t1">
+<div class="sec-label"><span class="num">01</span><span class="sec-title">In One Line</span></div>
+<div class="oneliner">繊維業界は<b>「分子を糸にし、糸を布にし、布を服や部品にする」</b>産業。世界の繊維生産は2025年に<b>1.39億トン</b>で過去最高、その<b>59%が石油からつくるポリエステル</b>。服を縫う工程は人件費の安い国へ移り続け、日本の服は<b>98.6%が輸入品</b>になった。それでも日本が世界で勝っているのは、<b>川上の高機能繊維（炭素繊維・キュプラ・ガラスクロス）と、川中の機械（織機・編機・ワインダー）、それにファスナー</b>。「服は作らないが、服を作るための素材と機械を世界に売っている国」。</div>
+<p style="margin-top:12px"><a class="more" href="#overview">Mainで詳しく →</a></p>
+</div>
+
+<div class="sec" id="t2">
+<div class="sec-label"><span class="num">02</span><span class="sec-title">How It Works</span></div>
+<div class="flow">
+<div class="fs"><div class="fs-n">1</div><div class="fs-t">繊維をつくる</div><div class="fs-d">綿・羊毛はそのまま。ポリエステルは原油から<b>ポリマー（長い鎖の分子）</b>をつくり、溶かして細い穴から押し出す</div></div>
+<div class="fa" aria-hidden="true">→</div>
+<div class="fs"><div class="fs-n">2</div><div class="fs-t">糸にする</div><div class="fs-d">短い繊維を揃えて<b>撚り</b>（ねじり）をかけ、糸にする。村田機械の自動ワインダーが世界の紡績工場で動く</div></div>
+<div class="fa" aria-hidden="true">→</div>
+<div class="fs"><div class="fs-n">3</div><div class="fs-t">布にする</div><div class="fs-d">織る（縦糸×横糸）・編む（ループ）・不織布（糸にしない）の3通り。豊田自動織機・津田駒・島精機</div></div>
+<div class="fa" aria-hidden="true">→</div>
+<div class="fs"><div class="fs-n">4</div><div class="fs-t">染めて縫う</div><div class="fs-d">染色・撥水などの加工のあと縫製。<b>縫製はいまも人の手</b>なので、人件費の安いバングラデシュ・ベトナムへ</div></div>
+</div>
+<p>儲けは<b>両端に残る</b>。左端は素材と機械（東レ・旭化成・村田機械・島精機）、右端はブランドと小売（ユニクロ・ZARA・Shein）。真ん中の「縫う」は手間が大きく差がつきにくいので、賃金の安い国へ移り続ける。日本は<b>左端と、右端のユニクロ</b>で世界に残った。<a class="more" href="#s10">Mainで詳しく →</a></p>
+</div>
+
+<div class="sec" id="t3">
+<div class="sec-label"><span class="num">03</span><span class="sec-title">Key Numbers</span></div>
+<div class="tl-kpis">
+<div class="k"><div class="v">1.39億t</div><div class="l">世界の繊維生産（2025年）。1975年の3,000万tから50年で4.6倍</div></div>
+<div class="k"><div class="v">59% / 18%</div><div class="l">ポリエステル / 綿の比率。服の主役はもう石油</div></div>
+<div class="k"><div class="v">98.6%</div><div class="l">日本で出回る服のうち輸入品の割合（2024年・数量）。国産は約1%</div></div>
+<div class="k"><div class="v">8.5兆円</div><div class="l">日本のアパレル小売市場（2024年）。2019年の約93%</div></div>
+<div class="k"><div class="v">$166bn vs $165bn</div><div class="l">服の輸出額 EU vs 中国（2024年）。EUが初めて上回った。ただし糸・生地では中国が43%</div></div>
+<div class="k"><div class="v">52.5%</div><div class="l">炭素繊維の生産能力に占める中国の比率。初めて過半に。シェア1社首位は東レ（28%）</div></div>
+</div>
+<p style="margin-top:12px"><a class="more" href="#s05">Mainで詳しく →</a></p>
+</div>
+
+<div class="sec" id="t4">
+<div class="sec-label"><span class="num">04</span><span class="sec-title">Who Wins</span></div>
+<div class="cards">
+<div class="cd"><div class="cd-t">ブランド・小売：Inditex（ZARA）／Shein／ユニクロ</div><div class="cd-d">売上はInditex €39.9bn、Shein $41.8bn、ファーストリテイリング 3.96兆円（2026年8月期、アパレル専門店で世界2位と報道）。工場を持たず、何をどれだけ作るかを決める側</div></div>
+<div class="cd"><div class="cd-t">中国（量と川上の化学）</div><div class="cd-d">糸・生地の輸出で世界の43%。ポリエステル長繊維は上位4社で60%に集約、炭素繊維の生産能力も過半。「安く大量に」と「素材」の両方を押さえる</div></div>
+<div class="cd"><div class="cd-t">東レ（高機能素材）</div><div class="cd-d">繊維事業だけで売上1兆511億円。炭素繊維は世界シェア28%で首位、売上の41%が航空宇宙。ユニクロのヒートテックも素材面で支える</div></div>
+<div class="cd"><div class="cd-t">スポーツブランド：Nike／adidas／Anta</div><div class="cd-d">Nike $46.4bn、adidas €24.8bn、中国のAntaはRMB80.2bnで営業利益率23.8%。機能素材の最大の買い手でもある</div></div>
+</div>
+<p><a class="more" href="#s12">Mainで詳しく →</a></p>
+</div>
+
+<div class="sec" id="t5">
+<div class="sec-label"><span class="num">05</span><span class="sec-title">Japan's Position</span></div>
+<p>日本は<b>「服は弱い、素材と機械は強い」</b>。国内の糸の生産はピークから1/5〜1/25に縮んだが、世界で他に代わりがいない製品がいくつも残っている。</p>
+<div class="t-scroll"><table class="t">
+<tr><th>製品</th><th>会社</th><th>世界での位置</th><th>買う人</th></tr>
+<tr><td><strong>炭素繊維</strong></td><td>東レ</td><td>シェア28%・首位</td><td>航空機・水素タンク・風車</td></tr>
+<tr><td><strong>キュプラ</strong></td><td>旭化成</td><td>世界で唯一の生産者</td><td>裏地メーカー・インドの民族衣装</td></tr>
+<tr><td><strong>Tガラスクロス</strong></td><td>日東紡</td><td>ほぼ独占</td><td>AIサーバーの基板メーカー</td></tr>
+<tr><td><strong>ファスナー</strong></td><td>YKK</td><td>金額で約40%（古い数字）</td><td>世界の縫製工場</td></tr>
+<tr><td><strong>コンピュータ横編機</strong></td><td>島精機</td><td>自社表明で世界No.1</td><td>中国・バングラデシュのニット工場</td></tr>
+<tr><td><strong>自動ワインダー</strong></td><td>村田機械</td><td>糸継ぎ装置が世界標準</td><td>世界の紡績工場</td></tr>
+</table></div>
+<p>産地では、北陸（合繊の織物）、今治（タオル）、岡山（デニム）、尾州（ウール）が残る。いずれも後継者不足で、工程が1つ欠けると産地全体が回らなくなるリスクを経産省が指摘している。<a class="more" href="#s09">Mainで詳しく →</a></p>
+</div>
+
+<div class="sec" id="t6">
+<div class="sec-label"><span class="num">06</span><span class="sec-title">Trends</span></div>
+<div class="cards">
+<div class="cd"><div class="cd-t">① 米国の関税が作り直された</div><div class="cd-d">相互関税は最高裁が2026年2月に違法と判断。7月からは強制労働調査に基づくSection 301関税（中国・ベトナム12.5%、バングラデシュ等10%）に置き換わった</div></div>
+<div class="cd"><div class="cd-t">② 少額小包の免税が消えた</div><div class="cd-d">米国は2025年8月に$800以下の免税を停止。EUも2026年7月から€150未満の小包に1品€3。EUに入る小包の91%は中国発で、Shein・Temuの直販モデルを直撃</div></div>
+<div class="cd"><div class="cd-t">③ EU：売れ残りを捨てられない</div><div class="cd-d">2026年7月19日から大企業は売れ残った服・靴の廃棄が禁止。さらに回収・リサイクル費用をメーカーが負う制度（EPR）が各国で義務化へ</div></div>
+<div class="cd"><div class="cd-t">④ 撥水のPFASが禁止へ</div><div class="cd-d">フランスは2026年1月から衣料・靴へのPFAS使用を禁止、EUもPFHxAを10月から制限。撥水加工の作り直しが必要に</div></div>
+<div class="cd"><div class="cd-t">⑤ 服から服へのリサイクルは難航</div><div class="cd-d">先行したRenewcellは2024年に破産。H&amp;M系のSyreがベトナムに約$1bnの工場を計画中（2027年着工、Nikeが主要顧客）</div></div>
+<div class="cd"><div class="cd-t">⑥ 日本大手の再編</div><div class="cd-d">帝人はアラミド・炭素繊維で608億円の減損と880億円の赤字。帝人フロンティア＋旭化成アドバンス＝TAフロンティア（国内最大の繊維商社）。クラレはポリエステル撤退</div></div>
+</div>
+<p><a class="more" href="#s15">Mainで詳しく →</a></p>
+</div>
+
+<div class="sec" id="t7">
+<div class="sec-label"><span class="num">07</span><span class="sec-title">Bottlenecks &amp; Risks</span></div>
+<div class="cards risk">
+<div class="cd"><div class="cd-t">中国の過剰能力</div><div class="cd-d">炭素繊維はアジアで値下げ競争。中国の中復神鷹が東レに次ぐ2社目としてT1200級を量産した。高機能でも「中国が追いつく」が始まっている</div></div>
+<div class="cd"><div class="cd-t">炭素繊維の買い手が遅れた</div><div class="cd-d">東レの前中計では、水素インフラの遅れと風力のコスト増で数量面が510億円の減益要因に。伸びる見込み（年9%）の中身は水素タンク・航空・風力</div></div>
+<div class="cd"><div class="cd-t">日本の機械メーカーはアジアの設備投資しだい</div><div class="cd-d">津田駒は海外売上80%、島精機は中国・東南アジア・バングラデシュ向けが減って142億円の赤字。買い手の工場が投資を止めると直撃する</div></div>
+<div class="cd"><div class="cd-t">産地の後継者</div><div class="cd-d">撚糸・染色・整理など工程ごとに専門の小さな会社が分業している。1社が廃業すると前後の工程が回らない</div></div>
+</div>
+<p><a class="more" href="#s07">Mainで詳しく →</a></p>
+</div>
+
+<div class="sec" id="t8">
+<div class="sec-label"><span class="num">08</span><span class="sec-title">Bottom Line</span></div>
+<div class="verdict"><p><b>筆者の読み：繊維業界は「服の産業」と「素材・機械の産業」に分けて見ると分かりやすい。</b>服の産業はどこで縫うか（関税）とどう捨てるか（EU規制）で地図が描き替わっている最中。素材・機械の産業は量では中国に押されつつ、炭素繊維・キュプラ・ガラスクロスのような「他に作れる会社がない」製品で日本が残っている。</p><p>見るべきは3つ。①<b>米国の関税とEUの廃棄禁止</b>で縫製がどの国へ動くか、②<b>中国の炭素繊維・ポリエステルの過剰能力</b>がどこまで値段を下げるか、③<b>アジアの縫製・織布工場の設備投資</b>（日本の機械メーカーの受注に直結）。<a class="more" href="#s16">Mainで詳しく →</a></p></div>
+</div>
+
+</div>
+
+<div class="pane" data-pane="main" hidden>
+  <div class="toc">
+    <div class="toc-title">Contents</div>
+    <ol>
+      <li><span class="toc-num">01</span><a href="#overview">Overview — このセクターの読み方</a></li>
+      <li><span class="toc-num">02</span><a href="#s02">Fundamentals: Four Fiber Families — 繊維の4つの家族</a></li>
+      <li><span class="toc-num">03</span><a href="#s03">Process: Fiber to Fabric — 工程 — 分子から布まで</a></li>
+      <li><span class="toc-num">04</span><a href="#s04">Dyeing Chemistry — 染色の化学</a></li>
+      <li><span class="toc-num">05</span><a href="#s05">World Fiber Volume — 世界の繊維生産量</a></li>
+      <li><span class="toc-num">06</span><a href="#s06">Japan: Overview — 日本の繊維産業を1枚で</a></li>
+      <li><span class="toc-num">07</span><a href="#s07">Japan: Textile Towns — 強い産地</a></li>
+      <li><span class="toc-num">08</span><a href="#s08">Japan: Companies — 強い会社</a></li>
+      <li><span class="toc-num">09</span><a href="#s09">Japan: Global Niches — 世界で代わりがいない製品</a></li>
+      <li><span class="toc-num">10</span><a href="#s10">World: Why Sewing Moves — 縫製が安い国へ動き続ける理由</a></li>
+      <li><span class="toc-num">11</span><a href="#s11">World: Exporting Countries — 強い国</a></li>
+      <li><span class="toc-num">12</span><a href="#s12">World: Global Players — 強い会社</a></li>
+      <li><span class="toc-num">13</span><a href="#s13">World: Hubs — 世界の産地</a></li>
+      <li><span class="toc-num">14</span><a href="#s14">2026: Key Question — 2026年の論点</a></li>
+      <li><span class="toc-num">15</span><a href="#s15">Trends — 6つのトレンドと年表</a></li>
+      <li><span class="toc-num">16</span><a href="#s16">What to Watch — 3つの観測点</a></li>
+      <li><span class="toc-num">17</span><a href="#qa">Q&amp;A</a></li>
+      <li><span class="toc-num">18</span><a href="#sources">Sources</a></li>
+    </ol>
+  </div>
+
+  <div class="sec" id="overview">
+    <div class="sec-label"><span class="num">01</span><span class="sec-title">Overview</span></div>
+    <div class="sec-jp">このセクターの読み方</div>
+    <div class="sec-updated">Added: 2026-12-16</div>
+    <div class="callout">
+      繊維業界は「<strong>服の産業</strong>」に見えて、実際は<strong>化学（ポリマーをつくる）・機械（糸を紡ぎ布を織る）・労働集約の縫製・ブランド小売</strong>の4つが縦につながった産業。
+      どの段にいるかで、儲け方も、強い国も、2026年に効いているニュースもまったく違う。<br>
+      Main は4つのパートに分けて、①どういう工程で何ができるのか ②日本のどの産地とどの会社が強いのか ③世界のどの国とどの会社が強いのか ④2026年のいま何が起きているのか、の順で読む。
+    </div>
+    <div class="cards">
+<div class="card">
+        <div class="card-n"><a class="il" href="#s02">01 — 基礎と工程</a></div>
+        <div class="card-m">Fundamentals &amp; Process</div>
+        <div class="card-d">天然・再生・合成・高性能の4つの家族、紡糸→紡績→製織→染色→縫製の工程、染料が繊維にくっつく化学。</div><div class="card-l">一言：繊維は「長い鎖の分子を一方向に揃えたもの」。揃え方の上手さが強さになる。</div></div>
+<div class="card">
+        <div class="card-n"><a class="il" href="#s06">02 — 日本の産地と企業</a></div>
+        <div class="card-m">Japan / Towns &amp; Companies</div>
+        <div class="card-d">服の98.6%は輸入。北陸・今治・岡山・尾州の産地、東レ・帝人・旭化成・YKK・島精機と、世界で代わりがいない製品の一覧。</div><div class="card-l">一言：服は作らないが、服を作る素材と機械は売っている。</div></div>
+<div class="card">
+        <div class="card-n"><a class="il" href="#s10">03 — 世界の国と企業</a></div>
+        <div class="card-m">World / Countries &amp; Companies</div>
+        <div class="card-d">縫製が安い国へ動く理由、EU・中国・バングラデシュ・ベトナムの輸出、Inditex／Shein／Nike と中国のポリエステル大手。</div><div class="card-l">一言：縫うのは人件費、素材は化学、売るのはブランド。強い国が段ごとに違う。</div></div>
+<div class="card">
+        <div class="card-n"><a class="il" href="#s14">04 — トレンド 2026</a></div>
+        <div class="card-m">Trends 2026</div>
+        <div class="card-d">米国の関税の作り直し、少額免税の廃止、EUの売れ残り廃棄禁止とEPR、PFAS禁止、リサイクルの難航、日本大手の再編。</div><div class="card-l">一言：2026年は「どこで縫うか」を関税が、「どう捨てるか」を規制が決め直した年。</div></div>
+    </div>
+    <div class="xlink">
+      <div class="xlink-t">Related</div>
+      <ul>
+        <li><a href="../0365_pulp/260905_pulp.html#s15">industry：パルプ・製紙</a><br><span>紙用パルプが溶解パルプ（レーヨンの原料）へ転換中</span></li>
+        <li><a href="../0367_oil/260905_oil.html">industry：石油</a><br><span>ポリエステル・ナイロンの原料（パラキシレン・エチレン）</span></li>
+        <li><a href="../semiconductor.html">industry：半導体</a><br><span>ガラスクロスはAIサーバー基板の芯材</span></li>
+        <li><a href="/030_research/032_geo-history/261018_guangzhou.html">geo：広州</a><br><span>縫製工場とアパレル卸の街</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ===================== PART 1 ===================== -->
+
+  <div class="sec" id="s02">
+    <div class="sec-label"><span class="num">02</span><span class="sec-title">Fundamentals: Four Fiber Families</span></div>
+    <div class="sec-jp">繊維の4つの家族 — 植物・木・石油・特別な分子</div>
+    <div class="sec-updated">Added: 2026-12-16</div>
+    <p>繊維はどれも<strong>ポリマー（同じ小さな分子が鎖のように何万個もつながった高分子）</strong>でできている。違いは、その鎖を<strong>自然がつくったか、人が溶かして固め直したか、石油から一からつくったか</strong>。</p>
+    <div class="t-scroll"><table class="t">
+      <tr><th>家族</th><th>例</th><th>原料</th><th>化学で言うと</th><th>世界の比率（2024）</th></tr>
+      <tr><td><strong>天然繊維</strong></td><td>綿・羊毛・絹・麻</td><td>綿花・羊・蚕</td><td>セルロース／タンパク質をそのまま使う</td><td>綿19%・羊毛0.9%</td></tr>
+      <tr><td><strong>再生セルロース（MMCF）</strong></td><td>レーヨン・リヨセル・キュプラ</td><td>木材パルプ・綿くず</td><td>セルロースを溶かして固め直す</td><td>6%</td></tr>
+      <tr><td><strong>合成繊維</strong></td><td>ポリエステル・ナイロン・アクリル</td><td>原油</td><td>小さな分子をつないでポリマーにする</td><td>ポリエステル59%・ナイロン5%</td></tr>
+      <tr><td><strong>高性能繊維</strong></td><td>炭素繊維・アラミド・ガラス繊維</td><td>アクリル系・石油・ケイ砂</td><td>分子の鎖を一方向にぴんと揃える</td><td>量はわずか</td></tr>
+    </table></div>
+    <div class="callout">
+      <strong>ポリエステルはペットボトルと同じ樹脂。</strong>原油からパラキシレン→テレフタル酸（PTA）、エチレン→エチレングリコール（MEG）をつくり、この2つを<strong>縮合重合</strong>（水を1分子ずつ外しながらつなぐ）するとPET（ポリエチレンテレフタレート）になる。
+      世界の繊維の6割がこの1種類なので、<strong>服の値段は原油と中国の化学プラントの稼働率にかなり連動する</strong>。
+    </div>
+    <ul class="lst">
+      <li><b>キュプラ：</b>原料はコットンリンター（綿の種のまわりの産毛）100%。銅とアンモニアの液でセルロースを溶かす。かつては独・伊・米でも作られたが、銅とアンモニアの回収が難しく撤退し、いまは<strong>旭化成の宮崎県延岡だけ</strong>。</li>
+      <li><b>レーヨン：</b>木材パルプ（溶解パルプ）が原料。紙用パルプの一部がこちらへ転換している（<a href="../0365_pulp/260905_pulp.html#s15">パルプ・製紙のトレンド</a>）。</li>
+      <li><b>高性能繊維：</b>炭素繊維（東レ）、パラ系アラミド（帝人のトワロン、DuPontのKevlar）、超高分子量ポリエチレン（Dyneema）、PBO（東洋紡ザイロン）、LCP（クラレのベクトラン）。重さあたりの強さが鉄を大きく上回り、飛行機・防弾・宇宙・ロープに使う。</li>
+    </ul>
+  </div>
+
+  <div class="sec" id="s03">
+    <div class="sec-label"><span class="num">03</span><span class="sec-title">Process: Fiber to Fabric</span></div>
+    <div class="sec-jp">工程 — 分子から布まで</div>
+    <div class="sec-updated">Added: 2026-12-16</div>
+    <div class="vchain">
+      <div class="vstep"><div class="vstep-h"><div class="vstep-n">STEP 1</div><div class="vstep-t">紡糸</div></div><div class="vstep-b">ポリマーを細い穴（口金）から押し出して繊維にする。合繊メーカーの仕事</div></div>
+      <div class="vstep"><div class="vstep-h"><div class="vstep-n">STEP 2</div><div class="vstep-t">紡績・撚糸</div></div><div class="vstep-b">短い繊維を揃えて撚り、糸にする。合繊の長い繊維は熱で縮れをつける（仮撚）</div></div>
+      <div class="vstep"><div class="vstep-h"><div class="vstep-n">STEP 3</div><div class="vstep-t">製織・編立</div></div><div class="vstep-b">織機で織る／編機で編む。不織布は糸にせず直接シートに</div></div>
+      <div class="vstep"><div class="vstep-h"><div class="vstep-n">STEP 4</div><div class="vstep-t">染色整理</div></div><div class="vstep-b">染める・縮まないようにする・撥水などの機能をつける</div></div>
+      <div class="vstep"><div class="vstep-h"><div class="vstep-n">STEP 5</div><div class="vstep-t">縫製</div></div><div class="vstep-b">裁断して縫う。いまも人の手の比率が高い</div></div>
+    </div>
+
+    <div class="sub-h">① 紡糸：溶かすか、溶剤に溶かすか</div>
+    <div class="t-scroll"><table class="t">
+      <tr><th>方式</th><th>やり方</th><th>使う繊維</th></tr>
+      <tr><td><strong>溶融紡糸</strong></td><td>熱で溶かして押し出し、冷やして固める</td><td>ポリエステル・ナイロン</td></tr>
+      <tr><td><strong>溶液紡糸</strong></td><td>溶剤に溶かして押し出し、溶剤を抜いて固める</td><td>アクリル・レーヨン・アラミド・スパンデックス</td></tr>
+    </table></div>
+    <p>熱で溶ける前に分解してしまうポリマーは溶剤に溶かすしかない。どちらの方式でも最後に<strong>延伸</strong>（数倍に引き伸ばす）をかける。絡まっていた分子の鎖が引っぱられて一方向に揃い、<strong>同じ素材でも何倍も強くなる</strong>。炭素繊維・アラミドの強さは、この「揃え方」の極端な形。</p>
+
+    <div class="sub-h">② 紡績：日本の機械が世界標準</div>
+    <ul class="lst">
+      <li><b>工程：</b>綿をほぐす（開綿）→ 向きを揃える（カード・練条）→ 細くする（粗紡）→ 撚りをかけて糸にする（精紡）→ 大きな巻きに巻き直す（ワインダー）。</li>
+      <li><b>村田機械の自動ワインダー：</b>巻き直しの途中で糸の欠点を切り取り、空気で結び目なしにつなぐ。この糸継ぎ装置（スプライサー、1979年）は「世界標準の技術」と評価されている。</li>
+      <li><b>村田機械の渦流精紡機 VORTEX：</b>空気の渦で糸をつくる。VORTEX 870（2011年）は毎分500mで、世界市場での地位を確立した。</li>
+    </ul>
+
+    <div class="sub-h">③ 布にする3つの方法</div>
+    <div class="cards">
+      <div class="card"><div class="card-n">織物</div><div class="card-m">Weaving</div><div class="card-d">縦糸の間に横糸を通す。シャツ・デニム・タオル・ガラスクロス。横糸の飛ばし方で織機が分かれる（下の表）。</div></div>
+      <div class="card"><div class="card-n">編物（ニット）</div><div class="card-m">Knitting</div><div class="card-d">糸でループをつくって引っかけていく。伸びる。Tシャツ・セーター・靴のアッパー。島精機のホールガーメント（1995年）は縫い目のないニットを1着丸ごと編む。</div></div>
+      <div class="card"><div class="card-n">不織布</div><div class="card-m">Nonwoven</div><div class="card-d">糸にせず、繊維を熱・水流・接着で直接シートにする。マスク・紙おむつ・フィルター。</div></div>
+      <div class="card"><div class="card-n">染色整理</div><div class="card-m">Dyeing &amp; Finishing</div><div class="card-d">色をつけ、縮まない・シワにならない・水をはじく加工をする。撥水には長くPFASが使われてきた（<a class="il" href="#s15">2026年に禁止へ</a>）。</div></div>
+    </div>
+    <div class="t-scroll"><table class="t">
+      <tr><th>織機</th><th>横糸の飛ばし方</th><th>向く糸</th><th>日本の会社</th></tr>
+      <tr><td><strong>エアジェット</strong></td><td>空気の噴射</td><td>綿・合繊（高速）</td><td>豊田自動織機・津田駒工業</td></tr>
+      <tr><td><strong>ウォータージェット</strong></td><td>水の噴射</td><td>水を吸わない合繊</td><td>津田駒工業</td></tr>
+      <tr><td><strong>レピア</strong></td><td>棒で受け渡す</td><td>太い糸・柄物</td><td>—</td></tr>
+    </table></div>
+  </div>
+
+  <div class="sec" id="s04">
+    <div class="sec-label"><span class="num">04</span><span class="sec-title">Dyeing Chemistry</span></div>
+    <div class="sec-jp">染色の化学 — 色が落ちないのは「結合」しているから</div>
+    <div class="sec-updated">Added: 2026-12-16</div>
+    <p>染めるとは、色のついた分子（染料）を繊維にくっつけること。<strong>繊維の分子にどんな「手」があるか</strong>で、使える染料とくっつき方が決まる。高校化学の結合の種類がそのまま出てくる。</p>
+    <div class="t-scroll"><table class="t">
+      <tr><th>繊維</th><th>繊維側の「手」</th><th>染料</th><th>くっつき方</th></tr>
+      <tr><td><strong>綿・レーヨン</strong></td><td>OH基（セルロース）</td><td>反応染料</td><td>共有結合。洗っても落ちにくい</td></tr>
+      <tr><td><strong>羊毛・絹・ナイロン</strong></td><td>アミノ基（＋に帯電）</td><td>酸性染料（−に帯電）</td><td>イオン結合</td></tr>
+      <tr><td><strong>ポリエステル</strong></td><td>ほぼ無い（水になじまない）</td><td>分散染料</td><td>高温高圧ですき間を広げ「溶かし込む」</td></tr>
+    </table></div>
+    <div class="callout">
+      ポリエステルは結合する相手がいないので、<strong>130℃前後の高温高圧</strong>で分子のすき間を広げて染料を押し込む。
+      だから染色工場は<strong>熱と水を大量に使う</strong>装置産業で、排水処理とエネルギー費が競争力を左右する。
+    </div>
+  </div>
+
+  <div class="sec" id="s05">
+    <div class="sec-label"><span class="num">05</span><span class="sec-title">World Fiber Volume</span></div>
+    <div class="sec-jp">世界の繊維生産量 — 50年で4.6倍、6割が石油</div>
+    <div class="sec-updated">Added: 2026-12-16</div>
+    <div class="t-scroll"><table class="t">
+      <tr><th>項目</th><th>2024年</th><th>2025年</th></tr>
+      <tr><td><strong>総生産</strong></td><td class="r">1.32億t（+6.5%）</td><td class="r">1.39億t（過去最高）</td></tr>
+      <tr><td><strong>ポリエステル</strong></td><td class="r">7,800万t（59%）</td><td class="r">8,250万t（59%）</td></tr>
+      <tr><td><strong>綿</strong></td><td class="r">2,410万t（19%）</td><td class="r">18%</td></tr>
+      <tr><td><strong>再生セルロース（MMCF）</strong></td><td class="r">840万t（6%）</td><td class="r">7%</td></tr>
+      <tr><td><strong>ナイロン</strong></td><td class="r">5%</td><td class="r">—</td></tr>
+      <tr><td><strong>羊毛</strong></td><td class="r">198万t（0.9%）</td><td class="r">—</td></tr>
+      <tr><td><strong>リサイクルポリエステル</strong></td><td class="r">930万t（ポリエステルの約12%）</td><td class="r">—</td></tr>
+      <tr><td><strong>リサイクル綿</strong></td><td class="r">30万t（1%）</td><td class="r">—</td></tr>
+    </table></div>
+    <p class="note-s">出典：Textile Exchange「Materials Market Report」2025年版・2026年版。2025年のポリエステルのうち88%が新品（石油由来）。</p>
+    <ul class="lst">
+      <li><b>50年の伸び：</b>1975年の3,000万tから4.63倍。増えた分の大半はポリエステル。</li>
+      <li><b>リサイクルは12%：</b>リサイクルポリエステルの多くはペットボトル由来で、「服から服」はまだごくわずか（<a href="#s15">トレンド⑤</a>）。</li>
+      <li><b>用途の内訳</b>（服／家庭用品／産業資材）は信頼できる数字が見つからなかった<span class="unv">未確認</span>。</li>
+    </ul>
+  </div>
+
+  <!-- ===================== PART 2 ===================== -->
+
+  <div class="sec" id="s06">
+    <div class="sec-label"><span class="num">06</span><span class="sec-title">Japan: Overview</span></div>
+    <div class="sec-jp">日本の繊維産業を1枚で — 服は輸入、産業はまだ23万人</div>
+    <div class="sec-updated">Added: 2026-12-16</div>
+    <div class="tl-kpis" style="margin-bottom:20px">
+      <div class="k"><div class="v">8兆5,010億円</div><div class="l">アパレル小売市場（2024年、前年比101.7%）</div></div>
+      <div class="k"><div class="v">98.6%</div><div class="l">服の輸入浸透率（2024年・数量）。国内供給35.1億点のうち輸入、最大は中国の19.3億点</div></div>
+      <div class="k"><div class="v">約3.7兆円</div><div class="l">繊維産業の出荷額（2021年、製造業の1.1%）</div></div>
+      <div class="k"><div class="v">約23.1万人</div><div class="l">従業者（事業所は約1.3万。15年で半分以下に）</div></div>
+    </div>
+    <div class="sub-h">国内の糸の生産 — ピークからの縮み方</div>
+    <div class="t-scroll"><table class="t">
+      <tr><th>糸</th><th>ピーク</th><th>2024年</th><th>ピーク比</th></tr>
+      <tr><td><strong>ポリエステル長繊維</strong></td><td class="r">44.6万t（1992）</td><td class="r">7.98万t</td><td class="r">約1/6</td></tr>
+      <tr><td><strong>合繊長繊維の合計</strong></td><td class="r">74.1万t（1992）</td><td class="r">25.95万t</td><td class="r">約1/3</td></tr>
+      <tr><td><strong>綿糸</strong></td><td class="r">46.4万t（1987〜88）</td><td class="r">1.77万t</td><td class="r">約1/26</td></tr>
+    </table></div>
+    <p class="note-s">出典：生産動態統計の集計（the-shashi.com、二次資料）。</p>
+    <div class="callout">
+      <strong>「輸入98.6%」は服（最終製品）の数字。</strong>糸・生地・産業資材・機械は含まない。
+      服がベトナムで縫われても、その生地が東レ製で、ファスナーがYKK製で、編機が島精機製なら、日本の会社に売上が立つ。
+      日本の繊維産業は<strong>「国内で服を作る産業」から「世界の服づくりに部品と機械を売る産業」</strong>に形を変えた。
+    </div>
+  </div>
+
+  <div class="sec" id="s07">
+    <div class="sec-label"><span class="num">07</span><span class="sec-title">Japan: Textile Towns</span></div>
+    <div class="sec-jp">強い産地 — 工程ごとの小さな会社の分業でできている</div>
+    <div class="sec-updated">Added: 2026-12-16</div>
+    <p>日本の産地は、撚糸・製織・染色・整理を<strong>それぞれ専門の小さな会社が分担</strong>している。1社が廃業すると前後の工程が止まるので、経産省（2025年10月）は後継者不足による<strong>産地のサプライチェーン断絶リスク</strong>が表に出てきたと指摘している。</p>
+    <div class="cards">
+      <div class="card"><div class="card-n">北陸（福井・石川）</div><div class="card-m">合繊の長繊維織物</div><div class="card-d">福井は1974年に「世界最大の長繊維織物産地」になったとされ、ピーク時の製織業者は3,000社余り。ウォータージェット織機（津田駒＝石川）とともに育った。主な企業はセーレン・小松マテーレ。</div><div class="tags"><span class="tag on">合繊</span><span class="tag">現在のシェア 未確認</span></div></div>
+      <div class="card"><div class="card-n">今治（愛媛）</div><div class="card-m">タオル</div><div class="card-d">愛媛県はタオル出荷額で全国1位（2023年）。生産量のピークは1990年前後で、その後は中国・ベトナム製に押された。「今治タオル」のブランド認定で高価格帯に寄せて残った。</div><div class="tags"><span class="tag on">綿</span><span class="tag">ブランド化</span></div></div>
+      <div class="card"><div class="card-n">岡山（児島・井原）</div><div class="card-m">デニム・ジーンズ</div><div class="card-d">児島は国産ジーンズ発祥の地とされ、井原は一時国産ジーンズの約7割を生産。国産デニム生地はいまもほぼ全量が岡山・広島産で、海外の高級ブランドが買いに来る。</div><div class="tags"><span class="tag on">デニム</span><span class="tag">輸出</span></div></div>
+      <div class="card"><div class="card-n">尾州（愛知・一宮など）</div><div class="card-m">ウール（毛織物）</div><div class="card-d">日本最大の毛織物産地。伊ビエラ、英ハダースフィールドと並ぶ「世界3大ウール産地」とされる。</div><div class="tags"><span class="tag on">ウール</span></div></div>
+      <div class="card"><div class="card-n">延岡（宮崎）</div><div class="card-m">キュプラ</div><div class="card-d">旭化成のベンベルグを世界で唯一つくる街。年産約1万7,200t（2019年度の増産計画）。</div><div class="tags"><span class="tag on">世界唯一</span></div></div>
+      <div class="card"><div class="card-n">西脇・遠州・西陣・桐生</div><div class="card-m">先染め綿織物・綿織物・絹織物</div><div class="card-d">西脇（兵庫）は播州織、遠州（浜松）は綿織物、西陣（京都）と桐生（群馬）は絹織物の産地。規模を示すデータは今回取れていない。</div><div class="tags"><span class="tag">規模 未確認</span></div></div>
+    </div>
+  </div>
+
+  <div class="sec" id="s08">
+    <div class="sec-label"><span class="num">08</span><span class="sec-title">Japan: Companies</span></div>
+    <div class="sec-jp">強い会社 — 素材・機械・部品・小売</div>
+    <div class="sec-updated">Added: 2026-12-16</div>
+    <div class="t-scroll"><table class="t">
+      <tr><th>会社</th><th>段</th><th>売上（期）</th><th>世界で強いところ</th><th>2026年の動き</th></tr>
+      <tr><td><strong>東レ</strong></td><td>素材</td><td class="r">2兆5,851億円（26/3）</td><td>炭素繊維 シェア28%</td><td>繊維事業 1兆円超が2期連続</td></tr>
+      <tr><td><strong>帝人</strong></td><td>素材</td><td class="r">純損益 −880億円（26/3）</td><td>アラミド（トワロン）</td><td>減損608億円・米炭素繊維工場休止</td></tr>
+      <tr><td><strong>旭化成</strong></td><td>素材</td><td class="r">—</td><td>キュプラ 世界唯一</td><td>ロイカ杭州を合弁へ（6月）</td></tr>
+      <tr><td><strong>東洋紡</strong></td><td>素材</td><td class="r">—</td><td>PBO（ザイロン）</td><td>—</td></tr>
+      <tr><td><strong>クラレ</strong></td><td>素材</td><td class="r">—</td><td>LCP繊維（ベクトラン）</td><td>ポリエステル樹脂・長繊維を終了</td></tr>
+      <tr><td><strong>日東紡</strong></td><td>素材</td><td class="r">—</td><td>Tガラスクロス ほぼ独占</td><td>約150億円で能力約3倍へ</td></tr>
+      <tr><td><strong>セーレン</strong></td><td>加工</td><td class="r">1,596億円（25/3）</td><td>カーシート表皮・エアバッグ</td><td>車輌資材が売上の約7割</td></tr>
+      <tr><td><strong>YKK</strong></td><td>部品</td><td class="r">4,314億円（25年度・ファスニング）</td><td>ファスナー</td><td>再生素材Natulonが販売量の56%</td></tr>
+      <tr><td><strong>豊田自動織機</strong></td><td>機械</td><td class="r">749億円（26/3・繊維機械）</td><td>エアジェット織機・精紡機</td><td>6月1日 上場廃止</td></tr>
+      <tr><td><strong>津田駒工業</strong></td><td>機械</td><td class="r">355億円（25/11）</td><td>ウォータージェット・エアジェット織機</td><td>海外売上80.2%・最終赤字</td></tr>
+      <tr><td><strong>島精機製作所</strong></td><td>機械</td><td class="r">325億円（25/3）</td><td>コンピュータ横編機</td><td>純損失142億円</td></tr>
+      <tr><td><strong>村田機械</strong></td><td>機械</td><td class="r">非上場</td><td>自動ワインダー・VORTEX</td><td>—</td></tr>
+      <tr><td><strong>ファーストリテイリング</strong></td><td>小売</td><td class="r">3兆9,633億円（26/8）</td><td>ユニクロ</td><td>H&amp;Mを抜き世界2位と報道</td></tr>
+    </table></div>
+    <ul class="lst">
+      <li><b>東レの炭素繊維：</b>炭素繊維複合材料セグメントの売上収益は3,001億円、事業利益176億円。レギュラートウ（航空機向けの細い束）で15%、ラージトウ（Zoltek、太い束で風車などへ）で13%。用途別の売上は航空宇宙41%・一般産業50%・スポーツ9%。世界需要は13.8万t（2025年）から17.9万t（2028年）へ、年9%増と自社で推定している。</li>
+      <li><b>帝人の再編：</b>アラミド事業で400人超を削減する計画。商社部門の帝人フロンティアは旭化成アドバンスと統合し、<strong>TAフロンティア</strong>として2026年10月1日に始動（帝人80%・旭化成20%、単純合算の売上は約2,800億円で国内最大の繊維商社）。</li>
+      <li><b>機械メーカーの景気：</b>豊田自動織機の繊維機械は935億円（24/3）から749億円（26/3）へ減って赤字。島精機の減収は中国・東南アジア・バングラデシュ向けの減少。<strong>日本の繊維機械の売上は、アジアの縫製・織布工場の設備投資で決まる</strong>。</li>
+    </ul>
+  </div>
+
+  <div class="sec" id="s09">
+    <div class="sec-label"><span class="num">09</span><span class="sec-title">Japan: Global Niches</span></div>
+    <div class="sec-jp">世界で代わりがいない製品 — 何を、誰が買っているか</div>
+    <div class="sec-updated">Added: 2026-12-16</div>
+    <div class="t-scroll"><table class="t">
+      <tr><th>製品</th><th>会社</th><th>世界での位置</th><th>誰が買うか</th></tr>
+      <tr><td><strong>炭素繊維（PAN系）</strong></td><td>東レ</td><td>28%・首位（自社IR）</td><td>航空機メーカー・水素タンク・風車</td></tr>
+      <tr><td><strong>キュプラ</strong></td><td>旭化成</td><td>世界で唯一の生産者</td><td>裏地メーカー・インドの民族衣装（生産の約3割）</td></tr>
+      <tr><td><strong>Tガラスクロス</strong></td><td>日東紡</td><td>ほぼ独占</td><td>CCL・パッケージ基板メーカー（AIサーバー）</td></tr>
+      <tr><td><strong>ファスナー</strong></td><td>YKK</td><td>金額で約40%（2010年代後半）</td><td>世界の縫製工場・ブランド</td></tr>
+      <tr><td><strong>LCP繊維</strong></td><td>クラレ</td><td>自社で世界シェアNo.1</td><td>宇宙（着陸エアバッグ・テザー）・ロープ</td></tr>
+      <tr><td><strong>コンピュータ横編機</strong></td><td>島精機</td><td>自社表明で世界No.1</td><td>中国・バングラデシュのニット工場・ユニクロ</td></tr>
+      <tr><td><strong>自動ワインダー</strong></td><td>村田機械</td><td>糸継ぎ装置が世界標準</td><td>世界の紡績工場</td></tr>
+      <tr><td><strong>パラ系アラミド</strong></td><td>帝人</td><td>約30%（調査会社推計）</td><td>タイヤ・防弾・光ファイバー補強</td></tr>
+      <tr><td><strong>PBO繊維</strong></td><td>東洋紡</td><td>唯一かは未確認</td><td>防護衣・耐熱材</td></tr>
+      <tr><td><strong>エアジェット織機</strong></td><td>豊田自動織機</td><td>シェア未確認</td><td>中国・インド・東南アジアの織布工場</td></tr>
+      <tr><td><strong>ウォータージェット織機</strong></td><td>津田駒工業</td><td>シェア未確認</td><td>合繊の織布工場</td></tr>
+      <tr><td><strong>カーシート表皮</strong></td><td>セーレン</td><td>シェア未確認</td><td>自動車・シートメーカー</td></tr>
+      <tr><td><strong>仮撚機・巻取機</strong></td><td>TMTマシナリー</td><td>シェア未確認</td><td>合繊メーカー</td></tr>
+    </table></div>
+    <div class="callout">
+      <strong>買い手のパターンは2つ。</strong>
+      ①<strong>海外の工場</strong>（中国・バングラデシュ・インドの紡績・織布・ニット・縫製工場）が日本の機械と部品を買う。
+      ②<strong>別の産業の部品メーカー</strong>（航空機・自動車・AIサーバー基板）が日本の高性能繊維を買う。
+      どちらも「消費者は日本の名前を知らないが、無いと工場が止まる」ポジション。量は中国に負けても、<strong>認定に何年もかかる用途（航空機・基板）と、現場の職人が使い慣れた機械</strong>は簡単には乗り換えられない。
+    </div>
+  </div>
+
+  <!-- ===================== PART 3 ===================== -->
+
+  <div class="sec" id="s10">
+    <div class="sec-label"><span class="num">10</span><span class="sec-title">World: Why Sewing Moves</span></div>
+    <div class="sec-jp">縫製が安い国へ動き続ける理由 — スマイルカーブ</div>
+    <div class="sec-updated">Added: 2026-12-16</div>
+    <p>繊維の段ごとに<strong>何で勝負が決まるか</strong>を並べると、両端が高く真ん中が低い「笑った口」の形になる（スマイルカーブ）。</p>
+    <div class="smile">
+      <div class="sm hi"><div class="lv">HIGH</div><b>素材</b>化学と設備。東レ・中国の化学大手</div>
+      <div class="sm"><div class="lv">MID</div><b>糸・布</b>機械と規模。中国・インド</div>
+      <div class="sm"><div class="lv">LOW</div><b>縫製</b>人の手。バングラデシュ・ベトナム</div>
+      <div class="sm"><div class="lv">MID</div><b>物流・商社</b>まとめて運ぶ。繊維商社</div>
+      <div class="sm hi"><div class="lv">HIGH</div><b>ブランド・小売</b>何をどれだけ作るか。Inditex・ユニクロ</div>
+    </div>
+    <ul class="lst">
+      <li><b>縫製はまだ自動化できていない：</b>布はやわらかく、ロボットがつかむと形が変わる。縫製ロボットのSoftWear AutomationはBESTSELLER主導で$20mを調達（2025年8月）したが、対象はタオル・マットのような平らな製品が中心。</li>
+      <li><b>だから縫製は賃金の安い国へ動く：</b>日本→中国→バングラデシュ・ベトナム・カンボジア。2026年は米国の関税が国ごとに違うため（<a href="#s15">トレンド①</a>）、さらに動く。</li>
+      <li><b>素材と機械は動きにくい：</b>化学プラントと精密機械は、技術と認定の積み上げが参入障壁になる。日本が残ったのはこちら側。</li>
+    </ul>
+  </div>
+
+  <div class="sec" id="s11">
+    <div class="sec-label"><span class="num">11</span><span class="sec-title">World: Exporting Countries</span></div>
+    <div class="sec-jp">強い国 — 服の輸出と糸・生地の輸出は別の地図</div>
+    <div class="sec-updated">Added: 2026-12-16</div>
+    <div class="sub-h">服（衣料品）の輸出額 2024年（WTO）</div>
+    <div class="t-scroll"><table class="t">
+      <tr><th>輸出元</th><th>輸出額</th><th>世界シェア</th><th>性格</th></tr>
+      <tr><td><strong>EU</strong></td><td class="r">$166bn</td><td class="r">29.7%</td><td>域内取引込み。高級ブランド</td></tr>
+      <tr><td><strong>中国</strong></td><td class="r">$165bn</td><td class="r">29.6%</td><td>2010年以来の低シェア</td></tr>
+      <tr><td><strong>バングラデシュ</strong></td><td class="r">$38bn</td><td class="r">—</td><td>縫製に特化</td></tr>
+      <tr><td><strong>ベトナム</strong></td><td class="r">$34bn</td><td class="r">—</td><td>スポーツウェア・米国向け</td></tr>
+      <tr><td><strong>トルコ</strong></td><td class="r">$18bn</td><td class="r">3.21%</td><td>欧州向けの近場生産</td></tr>
+      <tr><td><strong>インド</strong></td><td class="r">$16bn</td><td class="r">2.94%</td><td>綿から服まで国内でそろう</td></tr>
+    </table></div>
+    <ul class="lst">
+      <li><b>EUが初めて中国を上回った：</b>ただしEUの数字は加盟国どうしの取引を含む。</li>
+      <li><b>糸・生地では中国が43.3%</b>（2024年、2023年は41.5%）。服の縫製は他国へ移っても、<strong>その布の多くは中国製</strong>。バングラデシュやベトナムの縫製工場は中国から生地を買って縫っている構図<span class="unv">WTO原典で未照合</span>。</li>
+      <li><b>2025年の推計：</b>中国$157bn（27.35%）、バングラデシュ$38.82bn、ベトナム$37.51bn。2位がどちらかは資料によって食い違う。</li>
+    </ul>
+  </div>
+
+  <div class="sec" id="s12">
+    <div class="sec-label"><span class="num">12</span><span class="sec-title">World: Global Players</span></div>
+    <div class="sec-jp">強い会社 — ブランド・素材・機械</div>
+    <div class="sec-updated">Added: 2026-12-16</div>
+    <div class="sub-h">ブランド・小売</div>
+    <div class="t-scroll"><table class="t">
+      <tr><th>企業</th><th>国</th><th>期</th><th>売上</th><th>補足</th></tr>
+      <tr><td><strong>Nike</strong></td><td>米</td><td>2026年度</td><td class="r">$46.4bn</td><td>—</td></tr>
+      <tr><td><strong>Shein</strong></td><td>中→シンガポール</td><td>2025年</td><td class="r">$41.8bn</td><td>純利益$2.06bn（香港上場の草案）</td></tr>
+      <tr><td><strong>Inditex（ZARA）</strong></td><td>スペイン</td><td>2025年度</td><td class="r">€39.9bn</td><td>純利益€6.22bn</td></tr>
+      <tr><td><strong>ファーストリテイリング</strong></td><td>日</td><td>2026年8月期</td><td class="r">3兆9,633億円</td><td>営業利益7,431億円</td></tr>
+      <tr><td><strong>adidas</strong></td><td>独</td><td>2025年</td><td class="r">€24.8bn</td><td>過去最高</td></tr>
+      <tr><td><strong>H&amp;M</strong></td><td>スウェーデン</td><td>2025年度</td><td class="r">SEK228.3bn</td><td>—</td></tr>
+      <tr><td><strong>Anta</strong></td><td>中</td><td>2025年</td><td class="r">RMB80.2bn</td><td>営業利益率23.8%</td></tr>
+    </table></div>
+    <div class="sub-h">素材・機械</div>
+    <ul class="lst">
+      <li><b>中国のポリエステル大手：</b>長繊維は上位4社のシェアが60.2%（2024年、5年で+18.3pt）。2024年に業界の生産能力が初めて減った。主要6社（栄盛系の逸盛・恒力・桐昆・新鳳鳴・盛虹・三房巷）がPTAの能力の74%を握る。原料のPTAから糸まで一社で持つ「一貫型」が強み。</li>
+      <li><b>炭素繊維：</b>世界の生産能力326,080tのうち中国が171,080t（52.5%）で初めて過半。中復神鷹がT1200級を量産し、東レに次ぐ2社目に（2026年3月）。</li>
+      <li><b>アラミド・UHMWPE：</b>DuPontはKevlar／Nomexのアラミド事業をArclinに$1.8bnで売却（2026年4月1日完了、2024年の同事業売上$1.3bn）。DyneemaはAvientがDSMから$1.485bnで取得（2022年）。<strong>高性能繊維でも欧米大手は手放す側</strong>に回っている。</li>
+      <li><b>繊維機械：</b>スイスのRieter（紡績機械）は2025年売上CHF685.1m（−20%）で赤字。合繊の巻取機Barmagを買収し、2026年はCHF1.3〜1.5bnを見込む。Saurer・Karl Mayer・Picanol・Itemaの最新数字は未確認<span class="unv">未確認</span>。</li>
+    </ul>
+  </div>
+
+  <div class="sec" id="s13">
+    <div class="sec-label"><span class="num">13</span><span class="sec-title">World: Hubs</span></div>
+    <div class="sec-jp">世界の産地 — 段ごとに場所が違う</div>
+    <div class="sec-updated">Added: 2026-12-16</div>
+    <div class="cards">
+      <div class="card"><div class="card-n">中国・江蘇／浙江</div><div class="card-m">ポリエステルの川上〜生地</div><div class="card-d">恒力・盛虹・三房巷（江蘇）、栄盛・桐昆・新鳳鳴（浙江）など、PTAから糸までの一貫大手が長江デルタに集まる。</div></div>
+      <div class="card"><div class="card-n">中国・広州</div><div class="card-m">縫製・アパレル卸</div><div class="card-d">縫製工場が多く、十三行などの卸売街が集まる。Sheinの供給網もこの周辺の小さな工場群が支えるとされる。<a class="il" href="/030_research/032_geo-history/261018_guangzhou.html">geo：広州 →</a></div></div>
+      <div class="card"><div class="card-n">バングラデシュ</div><div class="card-m">縫製</div><div class="card-d">服の輸出$38bn。生地の多くを輸入して縫う。米国はこの国向けに米国産綿の使用量に連動した関税割当を予定している。</div></div>
+      <div class="card"><div class="card-n">ベトナム</div><div class="card-m">縫製・スポーツウェア</div><div class="card-d">服の輸出$34bn。Section 301関税は中国と同じ12.5%。H&amp;M系Syreのリサイクル工場の予定地でもある。</div></div>
+      <div class="card"><div class="card-n">ビエラ（伊）・ハダースフィールド（英）</div><div class="card-m">高級ウール</div><div class="card-d">尾州と並ぶ「世界3大ウール産地」。量より品質と生地ブランドで残る。</div></div>
+      <div class="card"><div class="card-n">インド・トルコ</div><div class="card-m">綿の一貫・欧州の近場</div><div class="card-d">インドは綿花から服まで国内でそろう。トルコは欧州ブランドの短納期生産を担う。</div></div>
+    </div>
+  </div>
+
+  <!-- ===================== PART 4 ===================== -->
+
+  <div class="sec" id="s14">
+    <div class="sec-label"><span class="num">14</span><span class="sec-title">2026: Key Question</span></div>
+    <div class="sec-jp">2026年の論点 — 「どこで縫うか」と「どう捨てるか」が決め直された</div>
+    <div class="sec-updated">Added: 2026-12-16</div>
+    <div class="callout">
+      服の産業では2026年に、<strong>入口（どこで縫うか）を米国の関税が、出口（どう捨てるか）をEUの規制が</strong>決め直した。
+      米国は国ごとに違う関税をかけ直し、少額小包の免税も消えた。EUは売れ残りの廃棄を禁じ、回収費用をメーカーに負わせる。<br>
+      素材の産業では、<strong>中国の能力が量で押し、日本・欧米の大手は撤退・統合・減損</strong>で形を変えている。東レの炭素繊維、旭化成のキュプラ、日東紡のTガラスのように「他に作れない」ものだけが値段を守れている。
+    </div>
+  </div>
+
+  <div class="sec" id="s15">
+    <div class="sec-label"><span class="num">15</span><span class="sec-title">Trends</span></div>
+    <div class="sec-jp">6つのトレンドと年表</div>
+    <div class="sec-updated">Added: 2026-12-16</div>
+    <div class="cards">
+      <div class="card"><div class="card-n">① 米国の関税</div><div class="card-m">Tariffs</div><div class="card-d">IEEPAに基づく相互関税は最高裁が2026年2月20日に違法と判断。つなぎのSection 122（一律10%）は7月23日で期限切れ。7月24日からSection 301（強制労働調査）の関税：中国・ベトナム12.5%、バングラデシュ・カンボジア・インド・インドネシア10%、日本はMFN込みで12.5%。これに通常の関税が上乗せされる。</div></div>
+      <div class="card"><div class="card-n">② 少額免税の廃止</div><div class="card-m">De minimis</div><div class="card-d">米国は$800以下の免税を2025年8月29日に停止。EUは2026年7月1日から€150未満の小包に1品€3（2028年7月までの暫定措置）。2024年にEUへ入った小包46億個の91%が中国発。</div></div>
+      <div class="card"><div class="card-n">③ EUの廃棄禁止とEPR</div><div class="card-m">ESPR / EPR</div><div class="card-d">大企業は2026年7月19日から売れ残った服・靴の廃棄を禁止（中堅は2030年から）。改正廃棄物枠組み指令（2025年10月16日発効）で、加盟国は30か月以内に繊維のEPRを義務化する。</div></div>
+      <div class="card"><div class="card-n">④ PFAS禁止</div><div class="card-m">PFAS</div><div class="card-d">フランスは2026年1月1日から消費者向けの服・靴と撥水剤へのPFAS使用を禁止、2030年に全繊維へ。EUのPFHxA制限は2026年10月10日から。EU全体の包括規制の日程は未確認。</div></div>
+      <div class="card"><div class="card-n">⑤ 服から服へのリサイクル</div><div class="card-m">Fiber-to-fiber</div><div class="card-d">Renewcellは2024年2月に破産。Syre（H&amp;M系）はベトナムに年10〜25万tのリサイクルポリエステル工場を計画（約$1bn、2027年着工）。YKKは再生素材のファスナーが販売量の56%に。</div></div>
+      <div class="card"><div class="card-n">⑥ 日本大手の再編</div><div class="card-m">Restructuring</div><div class="card-d">帝人の減損・赤字とTAフロンティア発足、クラレのポリエステル撤退、旭化成ロイカの合弁化、豊田自動織機の上場廃止。一方で日東紡はTガラスに約150億円を投じて能力を約3倍に。</div></div>
+    </div>
+    <div class="t-scroll"><table class="t">
+      <tr><th>日付</th><th>出来事</th></tr>
+      <tr><td>2025-08-29</td><td>米国、$800以下の少額輸入の免税を停止</td></tr>
+      <tr><td>2025-10-16</td><td>EU改正廃棄物枠組み指令が発効（繊維EPRへ）</td></tr>
+      <tr><td>2026-01-01</td><td>フランス、服・靴へのPFAS使用を禁止</td></tr>
+      <tr><td>2026-02-20</td><td>米最高裁、IEEPA相互関税を違法と判断</td></tr>
+      <tr><td>2026-03</td><td>中復神鷹がT1200級炭素繊維を量産（東レに次ぐ2社目）</td></tr>
+      <tr><td>2026-04-01</td><td>DuPont、アラミド事業のArclinへの売却を完了</td></tr>
+      <tr><td>2026-06-01</td><td>豊田自動織機が上場廃止</td></tr>
+      <tr><td>2026-06</td><td>旭化成ロイカの杭州生産を終了し合弁へ</td></tr>
+      <tr><td>2026-07-01</td><td>EU、€150未満の小包に1品€3の関税</td></tr>
+      <tr><td>2026-07-19</td><td>EU、大企業の売れ残り服・靴の廃棄を禁止</td></tr>
+      <tr><td>2026-07-24</td><td>米国、Section 301関税を発動</td></tr>
+      <tr><td>2026-10-01</td><td>TAフロンティア（帝人80%・旭化成20%）が始動</td></tr>
+      <tr><td>2026-10-10</td><td>EU、PFHxAの制限を適用</td></tr>
+      <tr><td>2026年度4Q</td><td>日東紡、Tガラスクロスの増産ラインが量産開始予定</td></tr>
+    </table></div>
+  </div>
+
+  <div class="sec" id="s16">
+    <div class="sec-label"><span class="num">16</span><span class="sec-title">What to Watch</span></div>
+    <div class="sec-jp">この産業を追いかけるための3つの観測点</div>
+    <div class="sec-updated">Added: 2026-12-16</div>
+    <div class="cards">
+      <div class="card"><div class="card-n">① 縫製がどこへ動くか</div><div class="card-m">米国の関税・TRQ</div><div class="card-d">中国・ベトナム12.5%とバングラデシュ等10%の差、米国産綿を使う国への関税割当。WTOの国別の服の輸出シェアで、翌年に結果が出る。</div></div>
+      <div class="card"><div class="card-n">② 中国の過剰能力</div><div class="card-m">炭素繊維・ポリエステル</div><div class="card-d">東レの炭素繊維の値段と数量、中国勢のT1000〜T1200級の立ち上がり。ポリエステルは「自主減産・集約」が続くか。</div></div>
+      <div class="card"><div class="card-n">③ アジアの工場の設備投資</div><div class="card-m">日本の機械メーカーの受注</div><div class="card-d">島精機・津田駒の受注と地域別売上。縫製・織布工場が投資を再開すると、真っ先にここに出る。</div></div>
+    </div>
+  </div>
+
+  <div class="sec" id="qa">
+    <div class="sec-label"><span class="num">17</span><span class="sec-title">Q&amp;A</span></div>
+    <div class="sec-jp">よくある疑問</div>
+    <div class="sec-updated">Added: 2026-12-16</div>
+
+    <div class="qa-q"><span>Q1</span>服の98.6%が輸入なのに、東レの繊維事業はなぜ1兆円も売れるのか？</div>
+    <p>98.6%は<strong>完成した服</strong>の数字だから。東レが売るのは糸・生地・機能素材で、ユニクロのヒートテックのように<strong>服を縫う国がどこでも、素材の売上は東レに立つ</strong>。さらに炭素繊維のように服以外（航空機・水素タンク）に使う繊維もある。「日本の繊維産業は縮んだ」は服の話で、素材・機械の話ではない。</p>
+
+    <div class="qa-q"><span>Q2</span>ガラスクロスも繊維業界なのか？</div>
+    <p>そう。ガラスを溶かして細く引き伸ばし（紡糸）、糸にして、<strong>織機で織った布</strong>がガラスクロス。工程は服の生地と同じで、使い道が電子基板の芯材というだけ。日東紡のTガラスは熱で伸び縮みしにくく、AIサーバーの大きく多層な基板に欠かせないため、2025〜26年に需要が倍増して不足した。</p>
+
+    <div class="qa-q"><span>Q3</span>繊維からサイエンスを学ぶなら、どこから？</div>
+    <ul class="lst">
+      <li><b>高分子：</b>ポリエステルの縮合重合、ナイロンのアミド結合。化学の「高分子化合物」の単元そのもの（<a href="#s02">02</a>）。</li>
+      <li><b>分子の向き：</b>延伸で鎖を揃えると強くなる。炭素繊維・アラミドの強さの理由（<a href="#s03">03</a>）。</li>
+      <li><b>結合の種類：</b>染料と繊維の共有結合・イオン結合・分散（<a href="#s04">04</a>）。</li>
+      <li><b>流体：</b>エアジェット・ウォータージェット織機は空気や水の噴流で糸を飛ばす（<a href="#s03">03</a>）。</li>
+    </ul>
+
+    <div class="qa-q"><span>Q4</span>繊維商社は何をしているのか？</div>
+    <p>素材メーカー・糸や生地の工場・海外の縫製工場・ブランドの間に立ち、<strong>「この服をこの値段で何万枚」</strong>を、どの素材とどの工場で実現するかを組み立てて、在庫と為替のリスクを持つ。2026年10月に帝人フロンティアと旭化成アドバンスが統合したTAフロンティア（単純合算で約2,800億円）が国内最大。日本の機械メーカーの海外売上比率が8割に達するように、<strong>「日本のニッチな製品を海外の工場に届ける」</strong>動きは繊維で長く回ってきた型で、<a href="/01_business_ideas/260608_frontier_trading/260608_frontier_trading.html">冷却の商社構想</a>を考える時の参考になる。</p>
+  </div>
+
+  <div class="sources" id="sources">
+    <div class="sources-title">Sources</div>
+    <ul>
+      <li>Textile Exchange「Materials Market Report 2025」（textileexchange.org）／Apparel Resources・Resource Recycling（2026年版の要約、2026-09-22）／Modaes（1975年比 4.63倍）</li>
+      <li>経済産業省「繊維産業の現状と政策」（240904-4.pdf）／同 2025年10月 外需獲得の審議会資料（001_04_00.pdf）</li>
+      <li>矢野経済研究所 国内アパレル市場 2024年（press_id 3961）／WWDJAPAN 輸入浸透率（2024年 98.6%）</li>
+      <li>the-shashi.com 生産動態統計の集計（糸の生産・豊田自動織機セグメント、二次資料）</li>
+      <li>東レ IR Day 2026-06-09（lib_a666.pdf）／FASHIONSNAP 東レ決算 2026-05-14／テレビ東京 2025-11（ヒートテック）</li>
+      <li>MONOist 2026-05-15（帝人 赤字・米工場休止）・2025-11-13（アラミド人員削減）・2025-06-09（クラレ）／ニュースイッチ（帝人減損・ベンベルグ増産）／LOGI-TODAY（TAフロンティア）</li>
+      <li>旭化成 ニュースリリース 2026-04-27（ロイカ）／日刊工業新聞（ベンベルグ 世界唯一）／旭化成 ベンベルグ資料／東洋経済（キュプラ・インド向け、Tガラス）</li>
+      <li>国立科学博物館 技術の系統化調査報告 No.389・No.390（村田機械 VORTEX・スプライサー）／STRAINER（島精機）／WWDJAPAN（島精機 決算）／IPROS（島精機 No.1表明）</li>
+      <li>PRESIDENT Online（YKK ファスニング売上）／FashionUnited（Natulon 56%）／The Fashion Law（ファスナー 約40%）／JPX（セーレン 決算短信）／みんかぶ（津田駒）／Yahoo!ファイナンス（豊田自動織機）</li>
+      <li>FASHIONSNAP ファーストリテイリング 2026年8月期決算（2026-10-08）</li>
+      <li>大阪府 タオル資料／今治市 広報 2026-02／JETRO 地域レポート（岡山デニム 2026-06・尾州 2024）／おかやま観光／AFPBB（福井）</li>
+      <li>FashionUnited（WTO 2024年 服の輸出）／Prothom Alo／Sheng Lu Fashion（糸・生地 43.3%、二次）／just-style（2025年推計、二次）</li>
+      <li>Inditex・H&amp;M・Nike・adidas・Anta の決算資料／The Next Web（Shein 香港上場草案）</li>
+      <li>itiger（中国ポリエステル集中度、二次）／CompositesWorld（ATA 2025 炭素繊維市場）／DuPont（アラミド売却完了）／SEC（Avient Dyneema 取得）／Rieter Annual Report 2025</li>
+      <li>Holland &amp; Knight 2026-07（米国関税）／Ginger Control（MFN 例、二次）／White &amp; Case（de minimis）／European Commission（€3 小包関税・売れ残り廃棄禁止）／Transition Pathways（EPR）</li>
+      <li>Intertek 2026（フランス PFAS）／SGS 2026-01（PFHxA）／Fortune 2024-04（Renewcell）／Textile World 2026-03（Syre）／The AI Insider 2025-08（SoftWear Automation）／UDN（日東紡 増産）</li>
+    </ul>
+    <p class="upd">Added: 2026-12-16。数字は各社IR・公的統計・報道から。「未確認」「二次」と書いたものは一次資料で裏付けていない。NFA。</p>
+  </div>
+
+</div><!-- /pane main -->
+
+</div>
+<footer class="snav-footer">
+  <div class="snav-footer-sns">
+    <a href="https://x.com/kyo24111_ja" target="_blank" rel="noopener" aria-label="X"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.746l7.73-8.835L1.254 2.25H8.08l4.253 5.622L18.244 2.25zm-1.161 17.52h1.833L7.084 4.126H5.117L17.083 19.77z"/></svg></a>
+    <a href="https://www.facebook.com/kyo24111" target="_blank" rel="noopener" aria-label="Facebook"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg></a>
+    <a href="https://www.linkedin.com/in/kyo24111/" target="_blank" rel="noopener" aria-label="LinkedIn"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg></a>
+  </div>
+</footer>
+<script src="../../_shared/research_tabs.js" defer></script>
+<script src="../../../040_personal/0460_english/terms/terms.js" defer></script>
+
+</body>
+</html>
