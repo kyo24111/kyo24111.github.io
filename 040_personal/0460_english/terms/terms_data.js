@@ -1822,4 +1822,6 @@ window.TERMS = [
   { id:"agentic", en:"agentic", ja:"自律的に動く（エージェント型の）", field:"business", sub:"ai", def:"Acting on its own toward a goal: an AI that finds, decides and proposes the next step instead of waiting for instructions.", src:"", note:"チャットで英語入力", known:true, added:"2026-12-15" },
   { id:"credit", en:"credit", ja:"クレジット（前払い残高）", field:"business", sub:"saas", def:"Prepaid balance that a service draws down as you use it, e.g. API credits.", src:"", note:"チャットで英語入力（api credit）", known:true, added:"2026-12-15" },
   { id:"done-is-better-than-perfect", en:"done is better than perfect", ja:"完璧より完了（Kyo の呼び方：ダンベタ）", alt:["ダンベタ"], field:"business", sub:"general", def:"Finishing and shipping something is more valuable than polishing it forever.", src:"", note:"チャットで英語入力。Kyoは略して「ダンベタ」と言う", known:true, added:"2026-12-15" },
+  { id:"deadline", en:"deadline", ja:"締切・期限", field:"general", sub:"business", def:"The latest time or date by which something must be finished.", src:"", note:"チャットで英語入力", known:true, added:"2026-12-16" },
+  { id:"invite", en:"invite", ja:"招待する（カレンダー招待）", field:"general", sub:"business", def:"To ask someone to join an event; in a calendar, to add them as a guest so they get the event.", src:"", note:"チャットで英語入力", known:true, added:"2026-12-16" },
 ];
