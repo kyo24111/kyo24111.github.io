@@ -80,6 +80,7 @@ Dwarkesh系ファイルは5セクション構成：原文（verbatim）／英語
 
 | ファイル | 種別 | 題名 | 公開日 | 依頼日 |
 |--------|------|------|--------|--------|
+| [261218_xtv_yc_fall2026_fukuyama.html](261218_xtv_yc_fall2026_fukuyama.html) | YouTube | YC 2026秋バッチ総ざらい — 新しい合格ライン「3億→30億→150億」と注目の投資先5社（スタートアップ オフレコ対談 × 福山太郎／Rice Capital） | 2026-12-17 | 2026-12-18 |
 | [261211_ilb_flapping_airplanes_gpu_waste.html](261211_ilb_flapping_airplanes_gpu_waste.html) | Podcast | なぜ全GPUは思ったより無駄にしているのか — データ効率1万倍の賭けとメガカーネル（Invest Like the Best × Flapping Airplanes／Ben & Asher Spector） | 2026-12-10 | 2026-12-11 |
 | [261021_deepmind_gemini4_argon_cornhole.html](261021_deepmind_gemini4_argon_cornhole.html) | YouTube | Gemini 4 Argon、動画を見てヒューマノイドに豆袋投げを覚えさせる — robotics市場の今・狙い・難しさ（Google DeepMind × Apptronik Apollo 2） | 2026-10-13 | 2026-10-21 |
 | [261016_pivot_tamura_370tn_power.html](261016_pivot_tamura_370tn_power.html) | YouTube | 高市370兆円投資の罠 — AIより電力にもっと張れ（AIの正体は8割ハードウェア・電力は分母・撤退基準）（PIVOT × 田村耕太郎） | 2026-10-12 | 2026-10-16 |
