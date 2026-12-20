@@ -82,8 +82,8 @@ function go(){if(!busy)return;window.scrollTo(0,d.y||0);for(var q in st.s){var e
   <div><label>机の奥行</label><select id="dd"><option value="70">70 cm</option><option value="80" selected>80 cm</option><option value="90">90 cm（E7Q）</option><option value="100">100 cm</option></select></div>
   <div><label>机の高さ <span class="v" id="dhv"></span></label><input type="range" id="dh" min="64" max="128" step="1" value="72"></div>
   <div><label>構成</label><select id="cf"><option value="tri" selected>3台：横1＋縦2</option><option value="uw34">曲面1台：34インチ（3440×1440）</option><option value="uw38">曲面1台：38インチ（3840×1600）</option><option value="uw40">曲面1台：40インチ 5K2K（5120×2160）</option><option value="uw49">曲面1台：49インチ（5120×1440）</option></select></div>
-  <div class="tri"><label>メイン（横）</label><select id="mm"><option value="27k" selected>27インチ 4K（EIZO EV2740S）</option><option value="32k">32インチ 4K</option><option value="34uw">34インチ ウルトラワイド</option></select></div>
-  <div class="tri"><label>サブ（縦×2）</label><select id="sm"><option value="24w" selected>24.1インチ 1920×1200（EIZO EV2495）</option><option value="24q">24インチ WQHD</option><option value="24f">24インチ フルHD</option><option value="27k">27インチ 4K</option></select></div>
+  <div class="tri"><label>メイン（横）</label><select id="mm"><option value="27k" selected>27インチ 4K（EIZO EV2740S）</option><option value="32k">31.5インチ 4K（EIZO EV3240X）</option><option value="34uw">34インチ ウルトラワイド</option></select></div>
+  <div class="tri"><label>サブ（縦×2）</label><select id="sm"><option value="24w" selected>24.1インチ 1920×1200（EIZO EV2495）</option><option value="24q">24インチ WQHD</option><option value="24f">24インチ フルHD</option><option value="27k">27インチ 4K（EIZO EV2740S）</option></select></div>
   <div class="tri"><label>サブの内向き角度 <span class="v" id="sav"></span></label><input type="range" id="sa" min="0" max="45" step="1" value="30"></div>
   <div><label>メイン画面の下端（天板から） <span class="v" id="mbv"></span></label><input type="range" id="mb" min="4" max="30" step="1" value="12"></div>
   <div><label>画面の位置（壁からの距離） <span class="v" id="mzv"></span></label><input type="range" id="mz" min="8" max="45" step="1" value="22"></div>
@@ -125,7 +125,7 @@ var IN=2.54;
 function panel(diag,rw,rh){var d=diag*IN,k=d/Math.sqrt(rw*rw+rh*rh);return {w:rw*k,h:rh*k};}
 var MON={
   '27k':{name:'27インチ 4K',diag:27,r:[16,9],px:[3840,2160],look:[2560,1440]},
-  '32k':{name:'32インチ 4K',diag:32,r:[16,9],px:[3840,2160],look:[3008,1692]},
+  '32k':{name:'31.5インチ 4K',diag:31.5,r:[16,9],px:[3840,2160],look:[3008,1692]},
   '34uw':{name:'34インチ ウルトラワイド',diag:34,r:[21,9],px:[3440,1440],look:[3440,1440]},
   '24q':{name:'24インチ WQHD',diag:23.8,r:[16,9],px:[2560,1440],look:[2560,1440]},
   '24f':{name:'24インチ フルHD',diag:23.8,r:[16,9],px:[1920,1080],look:[1920,1080]},
@@ -342,7 +342,8 @@ function renderCompare(){
   $('ct').innerHTML=rows.map(function(r){
     var g=geom(r[0],$('mm').value,$('sm').value,SA,s.DD,s.MZ), u=MON[r[0]], on=r[0]===s.CF;
     var ex=r[0]==='tri'?MON[$('mm').value].name+'＋'+MON[$('sm').value].name+'×2':u.ex;
-    var fu=r[0]==='tri'?($('mm').value==='27k'&&$('sm').value==='24w'?'○ 白山市 39万＋29万×2＝97万':'—'):u.fu;
+    var FU={'27k':39,'32k':75,'24w':29}, fm=FU[$('mm').value], fs=FU[$('sm').value];
+    var fu=r[0]==='tri'?(fm&&fs?'○ 白山市 '+fm+'万＋'+fs+'万×2＝'+(fm+fs*2)+'万':'—'):u.fu;
     return '<tr'+(on?' style="font-weight:700"':'')+'><td>'+(on?'▶ ':'')+r[1]+'</td><td>'+ex+'</td><td class="n">'+f1(g.span)+'</td><td class="n">'+f1(g.h)+'</td><td class="n">'+g.px+' px</td><td class="n">'+g.vert+' px</td><td class="n">'+g.ppi+'</td><td class="n">'+Math.round(g.look)+'°</td><td>'+(r[0]==='tri'?'USB-C＋DisplayLinkドック':'USB-C 1本')+'</td><td>'+fu+'</td></tr>';
   }).join('');
 }
