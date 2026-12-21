@@ -75,11 +75,12 @@ function go(){if(!busy)return;window.scrollTo(0,d.y||0);for(var q in st.s){var e
 [0,60,160,320,640,1100,1700].forEach(function(t){setTimeout(go,t)});setTimeout(stop,1800)})})();</script><!-- crumbs:end -->
 <div class="wrap">
 <h1>ソファ3Dシミュレーション</h1>
-<p class="sub">LDKの右壁（東）に背中をつけて、洋室側（西）を向けて置く想定。北側にデスク（幅180）、南側が窓。候補（カウチソファ）を選ぶと幅・奥行・カウチの奥行が入り、形・位置を動かして通路と余りを見られる。メイン奥行が未確認の候補は92cmで仮置き。数字は1cm単位の目安。Added: 2026-11-30 ／ <a href="./index.html#furn">新居ページの家具タブへ</a> ／ <a href="./261128_desk_3d.html">デスク3D</a></p>
+<p class="sub">LDKの右壁（東）に背中をつけて、洋室側（西）を向けて置く想定。北側にデスク（幅180）、南側が窓。候補（カウチソファ）を選ぶと幅・奥行・カウチの奥行が入り、形・位置を動かして通路と余りを見られる。メイン奥行が未確認の候補は92cmで仮置き。数字は1cm単位の目安。Added: 2026-11-30 ／ Last updated: 2026-12-21（VIMLE ダークブルーを注文・ソファの色、デスクの実物の色、モニター3台を反映）／ <a href="./index.html#furn">新居ページの家具タブへ</a> ／ <a href="./261128_desk_3d.html">デスク3D</a></p>
 
 <div class="lab">Settings</div>
 <div class="ctrl">
   <div><label>候補</label><select id="pr"></select></div>
+  <div><label>ソファの色</label><select id="col"><option value="navy" selected>ダークブルー（注文した色）</option><option value="grey">ミディアムグレー</option><option value="beige">ベージュ</option></select></div>
   <div><label>形</label><select id="sh"><option value="lR" selected>カウチが窓側（座って左）</option><option value="lL">カウチがデスク側</option><option value="i">I字（参考）</option><option value="low">ローソファ（背が低い）</option></select></div>
   <div><label>幅 <span class="v" id="swv"></span></label><input type="range" id="sw" min="150" max="280" step="1" value="210"></div>
   <div><label>奥行 <span class="v" id="sdv"></span></label><input type="range" id="sd" min="70" max="115" step="1" value="96"></div>
@@ -106,7 +107,8 @@ function go(){if(!busy)return;window.scrollTo(0,d.y||0);for(var q in st.s){var e
   <li>LDK幅235cmと右壁445cmは図面と実測からの推定。現地で「右壁の長さ」と「壁から洋室の引き戸まで」を測ったら、スライダーで直す。</li>
   <li>通路は人がすれ違わずに通るなら60cm、楽に通るなら80cm以上がひとつの目安。ローテーブルとソファの間は30〜40cmあると足を入れやすい。</li>
   <li>候補はカウチソファだけ（2026-12-02 Kyo希望）。カウチは窓側＝座って左。カウチの前の通路は「235−カウチ奥行」で71〜87cm。ローテーブルは置かない予定。</li>
-  <li>デスクは幅180×奥行80、椅子は Steelcase Leap（奥行62.9）で描いている。</li>
+  <li>デスクは FlexiSpot E7（白い脚＋メープル天板・180×80、12/26 着予定）、モニターは EIZO EV2740S ホワイト×3（横1＋縦2・内向き30°）、椅子は Steelcase Leap（奥行62.9）で描いている。</li>
+  <li>VIMLE の寝椅子は左右どちらにも付けられる。窓側（座って左）に組み立てる。</li>
 </ul>
 </div>
 
@@ -116,7 +118,7 @@ function go(){if(!busy)return;window.scrollTo(0,d.y||0);for(var q in st.s){var e
 (function(){
 var LDK=235, DW=180, DD=80, DH=72, CHD=62.9;
 var PRESETS=[
-  {k:'vimle',name:'IKEA VIMLE 寝椅子付き（おすすめ）',w:252,d:98,cd:164,h:83,sh:48,sd:55},
+  {k:'vimle',name:'IKEA VIMLE 寝椅子付き（注文）',w:252,d:98,cd:164,h:83,sh:48,sd:55},
   {k:'hyltarp',name:'IKEA HYLTARP 寝椅子付き',w:262,d:93,cd:162,h:91,sh:48,sd:60},
   {k:'landskrona',name:'IKEA LANDSKRONA 寝椅子付き',w:240,d:89,cd:158,h:78,sh:44,sd:61},
   {k:'laulu',name:'ACTUS LAULU 222（次点）',w:222,d:92,cd:152,h:82,sh:43,sd:null},
@@ -140,7 +142,8 @@ controls.enableDamping=true;controls.dampingFactor=.12;
 scene.add(new THREE.HemisphereLight(0xffffff,0xb0b0b0,.85));
 var dl=new THREE.DirectionalLight(0xffffff,.55);dl.position.set(120,300,320);scene.add(dl);
 var M=function(c,o){o=o||{};return new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.85,metalness:0},o));};
-var mat={floor:M(0xf1f1ef),wall:M(0xffffff),top:M(0xcbc3b6),leg:M(0x2b2b2b,{roughness:.5}),sofa:M(0x8d8d8d),cush:M(0xa3a3a3),chair:M(0x6b6b6b),table:M(0xb9b1a4),win:new THREE.MeshBasicMaterial({color:0xdfe7ee}),
+var COLS={navy:[0x2a3447,0x354160],grey:[0x7d7f82,0x939598],beige:[0xc9bba3,0xd6cab5]};
+var mat={floor:M(0xf1f1ef),wall:M(0xffffff),top:M(0xd8bf97),leg:M(0x2b2b2b,{roughness:.5}),dleg:M(0xeeeeee,{roughness:.5}),mon:M(0xf2f2f2,{roughness:.4}),scr:M(0x1a1a1a,{roughness:.3}),sofa:M(0x2a3447),cush:M(0x354160),chair:M(0x6b6b6b),table:M(0xb9b1a4),win:new THREE.MeshBasicMaterial({color:0xdfe7ee}),
   pass:new THREE.MeshBasicMaterial({color:0xdcdcdc,transparent:true,opacity:.7}),line:new THREE.LineBasicMaterial({color:0x111111})};
 var room=new THREE.Group();scene.add(room);
 var dyn=new THREE.Group();scene.add(dyn);
@@ -172,7 +175,16 @@ function buildRoom(WL){
   line([[0,.5,LDK],[WL,.5,LDK]],room);
   /* desk + chair (fixed) */
   box(DW,2.5,DD,mat.top,DW/2,DH-1.25,DD/2,room);
-  [-1,1].forEach(function(s){var x=DW/2+s*(DW/2-12);box(7,DH-6.5,5,mat.leg,x,(DH-6.5)/2+4,DD/2,room);box(6,4,DD-8,mat.leg,x,2,DD/2,room);});
+  [-1,1].forEach(function(s){var x=DW/2+s*(DW/2-12);box(7,DH-6.5,5,mat.dleg,x,(DH-6.5)/2+4,DD/2,room);box(6,4,DD-8,mat.dleg,x,2,DD/2,room);});
+  /* monitors: EIZO EV2740S (27" 4K, white) x3 = landscape center + 2 portrait at 30deg */
+  var MZ=22, y0=DH+12, mw=61.2, mh=36.0, pw=35.0, ph=62.2, SA=30*Math.PI/180;
+  box(mw,mh,4.5,mat.mon,DW/2,y0+mh/2,MZ-2.25,room);box(mw-1.4,mh-2.4,.3,mat.scr,DW/2,y0+mh/2+.4,MZ+.1,room);
+  var midY=y0+mh/2, sy0=Math.max(DH+2,midY-ph/2);
+  [-1,1].forEach(function(sg){
+    var G=new THREE.Group();G.position.set(DW/2+sg*(mw/2+1),sy0,MZ);G.rotation.y=-sg*SA;room.add(G);
+    box(pw,ph,4.5,mat.mon,sg*pw/2,ph/2,-2.25,G);box(pw-1.4,ph-2.4,.3,mat.scr,sg*pw/2,ph/2,.1,G);
+  });
+  box(4,midY+10-DH,4,mat.mon,DW/2,DH+(midY+10-DH)/2,6,room);
   var ch=new THREE.Group();ch.position.set(DW/2,0,DD+CHD/2-6);room.add(ch);
   box(50,8,48,mat.chair,0,46,0,ch);box(48,58,6,mat.chair,0,82,CHD/2-10,ch);box(5,36,5,mat.leg,0,26,0,ch);box(62,3,6,mat.leg,0,5,0,ch);
 }
@@ -193,7 +205,8 @@ function sofaBlock(x0,w,d,h,sh,sd,armW,low,parent){
 var state={};
 function f1(x){return (Math.round(x*10)/10).toFixed(1);}
 function build(){
-  var P=PRESETS[+$('pr').value], SH=$('sh').value;
+  var P=PRESETS[+$('pr').value], SH=$('sh').value, C=COLS[$('col').value];
+  mat.sofa.color.setHex(C[0]);mat.cush.color.setHex(C[1]);
   var W=+$('sw').value, D=+$('sd').value, CD=+$('cd').value, GP=+$('gp').value, WL=+$('wl').value, TB=$('tb').value;
   $('swv').textContent=W+' cm';$('sdv').textContent=D+' cm';$('cdv').textContent=CD+' cm';$('gpv').textContent=GP+' cm';$('wlv').textContent=WL+' cm';
   buildRoom(WL);
@@ -274,7 +287,7 @@ function applyP(){var p=PRESETS[+$('pr').value];$('sw').value=p.w;$('sd').value=
 $('pr').addEventListener('input',function(){applyP();build();});
 function resize(){var w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();}
 window.addEventListener('resize',resize);
-['sh','sw','sd','cd','gp','tb','wl'].forEach(function(id){$(id).addEventListener('input',build);});
+['col','sh','sw','sd','cd','gp','tb','wl'].forEach(function(id){$(id).addEventListener('input',build);});
 applyP();
 (function(){var q=new URLSearchParams(location.search);if(q.get('sh'))$('sh').value=q.get('sh');if(q.get('w'))$('sw').value=q.get('w');if(q.get('d'))$('sd').value=q.get('d');if(q.get('gp'))$('gp').value=q.get('gp');if(q.get('cd'))$('cd').value=q.get('cd');})();
 build();resize();setView(VIEWS[location.hash.slice(1)]?location.hash.slice(1):'persp');
