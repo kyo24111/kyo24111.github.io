@@ -1916,4 +1916,7 @@ window.TERMS = [
   { id:"japanese-gaap", en:"Japanese GAAP", ja:"日本基準", field:"finance", sub:"accounting", def:"Japan's generally accepted accounting principles, set by the ASBJ.", src:"", known:false, added:"2026-12-22" },
   { id:"present-value", en:"present value", ja:"割引現在価値", alt:["現在価値"], field:"finance", sub:"accounting", def:"The value today of money to be received in the future, after discounting.", src:"", known:false, added:"2026-12-22" },
   { id:"big-bath", en:"big bath", ja:"膿を出し切る", alt:["膿出し"], field:"finance", sub:"accounting", def:"Taking all bad losses at once, often right after a management change, to clean up the books.", src:"", known:false, added:"2026-12-22" },
+  { id:"buyback", en:"buyback", ja:"自社株買い", alt:["自己株式の取得"], field:"finance", sub:"accounting", def:"A company buying back its own shares from shareholders.", src:"", note:"チャットで英語入力（buyback and burn）", known:true, added:"2026-12-22" },
+  { id:"burn", en:"burn", ja:"消却", alt:["バーン"], field:"finance", sub:"accounting", def:"Permanently removing shares or tokens from circulation.", src:"", note:"チャットで英語入力（buyback and burn）。株式では自己株式の消却", known:true, added:"2026-12-22" },
+  { id:"treasury-stock", en:"treasury stock", ja:"自己株式", alt:["金庫株"], field:"finance", sub:"accounting", def:"Shares a company has bought back and holds itself; they carry no votes or dividends.", src:"", known:false, added:"2026-12-22" },
 ];
