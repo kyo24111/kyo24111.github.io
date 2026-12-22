@@ -1897,4 +1897,5 @@ window.TERMS = [
   { id:"cost-of-equity", en:"cost of equity", ja:"株主資本コスト", field:"finance", sub:"corporate", def:"The return shareholders expect for investing in a company's stock.", src:"", note:"JUKI 株分析（2026-12-20）", known:false, added:"2026-12-20" },
   { id:"contract-manufacturing", en:"contract manufacturing", ja:"受託製造", field:"industry", sub:"manufacturing", def:"Making products or parts for other companies under contract.", src:"", note:"JUKI 株分析（2026-12-20）", known:false, added:"2026-12-20" },
   { id:"accounts-receivable", en:"accounts receivable", ja:"売上債権", field:"finance", sub:"accounting", def:"Money customers owe a company for goods already delivered.", src:"", note:"JUKI 株分析（2026-12-20）", known:false, added:"2026-12-20" },
+  { id:"cutting-edge", en:"cutting edge", ja:"最先端", field:"business", sub:"strategy", def:"The newest and most advanced stage of a technology or product.", src:"", note:"チャットで英語入力", known:true, added:"2026-12-22" },
 ];
