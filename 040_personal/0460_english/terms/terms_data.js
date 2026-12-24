@@ -1955,4 +1955,5 @@ window.TERMS = [
   { id:"rerouting", en:"rerouting", ja:"迂回", alt:["diversion"], field:"industry", sub:"logistics", def:"Sailing a longer route, such as around the Cape of Good Hope, to avoid a dangerous sea.", src:"030_research/036_industry/0375_shipping/261223_shipping.html", known:false, added:"2026-12-23" },
   { id:"baltic-dry-index", en:"Baltic Dry Index", ja:"バルチック海運指数", alt:["BDI"], field:"industry", sub:"logistics", def:"A daily index of the cost of renting dry bulk ships, used as a gauge of shipping demand.", src:"030_research/036_industry/0375_shipping/261223_shipping.html", known:false, added:"2026-12-23" },
   { id:"moat", en:"moat", ja:"参入障壁・堀（競合に真似されにくい強み）", field:"business", sub:"strategy", def:"A lasting advantage that keeps competitors from taking a company's customers or profits.", src:"", note:"チャットで英語入力（DX Suite と VLM の話）", known:true, added:"2026-12-24" },
+  { id:"comfort-zone", en:"comfort zone", ja:"コンフォートゾーン（楽にいられる範囲）", field:"general", sub:"ideas", def:"The range of situations in which a person feels safe and at ease.", src:"", note:"チャットで英語入力", known:true, added:"2026-12-25" },
 ];
