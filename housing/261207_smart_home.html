@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Smart Home / スマートホーム設計</title>
+<title>Smart Home / スマートホーム設計（SwitchBot）</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;800&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -77,17 +77,27 @@ if(d.d)[].forEach.call(document.querySelectorAll('details'),function(el,i){if(d.
 function go(){if(!busy)return;window.scrollTo(0,d.y||0);for(var q in st.s){var el=Q(q);if(el)el.scrollTop=st.s[q]}}
 [0,60,160,320,640,1100,1700].forEach(function(t){setTimeout(go,t)});setTimeout(stop,1800)})})();</script><!-- crumbs:end -->
 <div class="wrap">
-<div class="meta">HOUSING / SMART HOME · Added: 2026-12-07 · Last updated: 2026-12-21</div>
-<h1>スマートホーム設計（カーテンから始める）</h1>
-<p>新居のカーテンを、iPhone から開く時間を決められるようにする。あとで照明・エアコンも同じ仕組みに足せる形で組む。戻る：<a href="./index.html">新居ページ</a>（家具タブのカーテン）</p>
+<div class="meta">HOUSING / SMART HOME · Added: 2026-12-07 · Last updated: 2026-12-26</div>
+<h1>スマートホーム設計（SwitchBot でカーテン・照明・エアコン）</h1>
+<p>新居のカーテン・照明・備え付けのエアコンを、全部 iPhone から動かせるようにする。中心は SwitchBot。カーテンは開く時間を決め、照明は天井の差し込み口に付けるだけ、エアコンは今のリモコンの代わりにハブから動かす。戻る：<a href="./index.html">新居ページ</a>（家具タブのカーテン）</p>
 
 <h2>TL;DR<b>結論</b></h2>
 <div class="tldr">
 <p><b>Apple（iPhone）で組む。Alexa は今は要らない。</b></p>
 <p>中心に <b>SwitchBot ハブ3</b> を1台置き、窓ごとに <b>SwitchBot カーテン3</b> を付ける。開く時間は SwitchBot アプリで決め、ハブ3が家で動かすので、iPhone が家に無くても・寝ていても開く。</p>
 <p>ハブ3は Matter でカーテンを Apple の「ホーム」アプリにも出せる（Works with Apple Home 認証）。なので Siri・コントロールセンター・「目覚ましを止めたら開ける」も iPhone だけでできる。</p>
+<p><b>照明</b>は2部屋とも <b>SwitchBot シーリングライトプロ</b>（LDK＝12畳・洋室＝8畳）。天井の「引掛シーリング」に差して回すだけで、工事なし。カーテンと同じアプリで、タイマー・起きる時刻に点ける・帰宅前に点ける。</p>
+<p><b>エアコン</b>は備え付けのまま、ハブの赤外線でリモコンの代わりに動かす。<b>外から「帰る30分前に暖房」</b>、<b>「室温が18℃を切ったら暖房」</b>ができる。冷えた部屋に帰らなくて済む。</p>
 <p>Apple と Amazon（Alexa）は直接つながらない。両方使うと設定が二重になるだけ。Matter なので、Echo が欲しくなったら後から同じ機器を Alexa にも足せる。</p>
 </div>
+
+<h2>SwitchBot<b>どんな会社か</b></h2>
+<ul>
+<li><b>中国・深圳の会社</b>（2015年設立）。運営会社の名前は Woan Technology → Wonderlabs → OneRobotics と変わってきた。創業者2人はハルビン工業大学の出身。日本には日本法人があり、<b>売上の約6割が日本</b>（香港上場の申請資料より）。2025年に香港で上場した。</li>
+<li><b>始まりは「ボタンを押すロボット」</b>。壁のスイッチや家電のボタンを小さなアームで押す「SwitchBot ボット」が最初の製品。<b>今ある家や家電を、工事なしで後からスマホ操作にする</b>のが一貫した考え方で、賃貸と相性がいい。</li>
+<li><b>今の製品</b>：ハブ（赤外線リモコンの代わり＋センサー）、カーテン、シーリングライト、スマートロック、温湿度計、ロボット掃除機など。全部を1つの SwitchBot アプリで動かせる。</li>
+<li><b>気にしておく点</b>：本社が中国なので、使い方のデータ（点けた・消した、スケジュール）や設定時の Wi-Fi 情報が同社のサーバーに行く。第三者のセキュリティ監査は公表されていない（2026-07 時点）。家の鍵（スマートロック）まで任せるかは別に考える。</li>
+</ul>
 
 <h2>Scenarios<b>やりたいこと</b></h2>
 <div class="t-scroll"><table>
@@ -97,7 +107,10 @@ function go(){if(!busy)return;window.scrollTo(0,d.y||0);for(var q in st.s){var e
 <tr><td>起きる（目覚まし連動）</td><td>iPhone の目覚ましを止めた時</td><td>寝室のカーテンが開く</td><td>iPhone ショートカットのオートメーション</td><td>第1段階</td></tr>
 <tr><td>寝る</td><td>決めた時刻 or 「おやすみ」</td><td>全部のカーテンが閉まる</td><td>SwitchBot スケジュール／Siri</td><td>第1段階</td></tr>
 <tr><td>手で動かす</td><td>スマホ・声</td><td>窓ごと／全部を開け閉め</td><td>SwitchBot アプリ・ホームアプリ・Siri</td><td>第1段階</td></tr>
-<tr><td>出かける・帰る</td><td>家を出た／着いた</td><td>エアコンを止める／つける・照明</td><td>ホームアプリの位置オートメーション（要ホームハブ）</td><td>第2段階</td></tr>
+<tr><td>帰る前に暖める</td><td>外からアプリで、または「帰宅30分前」に決めた時刻</td><td>エアコンの暖房を入れる・照明を点ける</td><td>SwitchBot アプリ（ハブ経由。HomePod は要らない）</td><td>第1段階</td></tr>
+<tr><td>寒くなったら</td><td>ハブの温度センサーが18℃を切った</td><td>エアコンの暖房を入れる</td><td>SwitchBot オートメーション</td><td>第1段階</td></tr>
+<tr><td>起きる前に暖める</td><td>決めた時刻（例 6:30）</td><td>寝室のエアコンを入れる → 7:00 にカーテンと照明</td><td>SwitchBot スケジュール</td><td>第1段階</td></tr>
+<tr><td>出かける・帰る（自動）</td><td>家を出た／着いた</td><td>エアコンを止める／つける・照明</td><td>ホームアプリの位置オートメーション（要ホームハブ）</td><td>第2段階</td></tr>
 <tr><td>夏の日中</td><td>部屋の温度・照度（ハブ3のセンサー）</td><td>カーテンを閉めて遮熱・エアコン</td><td>SwitchBot オートメーション</td><td>第2段階</td></tr>
 </tbody></table></div>
 <p class="note">起きる時間を毎日変えるなら「目覚まし連動」、ほぼ固定なら「時刻」。両方入れても、ショートカット側で1日1回だけ動くようにできる。</p>
@@ -107,6 +120,8 @@ function go(){if(!busy)return;window.scrollTo(0,d.y||0);for(var q in st.s){var e
 <div class="box"><div class="k">操作する側</div><div class="n">iPhone</div><ul><li>SwitchBot アプリ（スケジュール・細かい設定）</li><li>ホームアプリ・コントロールセンター</li><li>ショートカット（目覚まし連動）</li><li>Siri</li></ul></div>
 <div class="box core"><div class="k">中心（1台）</div><div class="n">SwitchBot ハブ3</div><ul><li>家の Wi-Fi につなぐ</li><li>カーテンへは Bluetooth で指示</li><li>Matter で Apple ホームへ（30台まで）</li><li>赤外線でエアコン・照明</li><li>温度・湿度・照度・人感センサー入り</li></ul></div>
 <div class="box"><div class="k">動く側（窓ごと）</div><div class="n">SwitchBot カーテン3</div><ul><li>両開きは左右で2台（まとめて動かせる）</li><li>レールに合う版（U型・角型・ポール）</li><li>充電式・ソーラーパネルは別売</li></ul></div>
+<div class="box"><div class="k">天井（2部屋）</div><div class="n">SwitchBot シーリングライトプロ</div><ul><li>引掛シーリングに差すだけ</li><li>明るさ・色味を無段階で</li><li>ハブ経由で「ホーム」・Siri にも出せる</li></ul></div>
+<div class="box"><div class="k">そのまま使う</div><div class="n">備え付けのエアコン</div><ul><li>ハブの赤外線がリモコンの代わり</li><li>外から・温度で・時刻で動かす</li></ul></div>
 <div class="box"><div class="k">あとで足す（任意）</div><div class="n">HomePod mini など</div><ul><li>ホームアプリのオートメーション（位置・日の出）を家で動かす「ホームハブ」</li><li>部屋で声で操作</li><li>カーテンの時刻だけなら要らない</li></ul></div>
 </div>
 <div class="flow">朝の流れ：<code>SwitchBot アプリで「7:00 寝室を開ける」</code> → ハブ3が時刻に指示 → カーテン3が開く（iPhone は寝ていてもいい）<br>目覚まし連動：<code>目覚ましを止める</code> → iPhone のショートカットが「寝室を開ける」を実行 → ハブ3経由で開く</div>
@@ -126,22 +141,52 @@ function go(){if(!busy)return;window.scrollTo(0,d.y||0);for(var q in st.s){var e
 <p class="note"><b>2026-12-21 決定：後付けの機械で動かす。メーカーは SwitchBot（カーテン3＋ハブ3）。</b>Aqara（カーテンドライバー E1）も候補に挙げたが、日本で買いやすく情報が多いこと、カーテン3が新しく静かなこと、ハブ3の赤外線でエアコン・照明も動かせることから SwitchBot にした。電動レールへの交換は賃貸で工事が要るので見送り。次はレールの写真で、カーテン3の種類と台数を決める。</p>
 <p class="note">SwitchBot を中心にしておけば、どちらを選んでも機器は買い直しにならない。迷ったら Apple で始め、声で操作したくなった部屋だけ HomePod mini を足す。</p>
 
-<h2>Shopping<b>買う物（第1段階＝カーテン）</b></h2>
+<h2>Shopping<b>買う物（カーテン・照明・ハブ）</b></h2>
 <div class="t-scroll"><table>
 <thead><tr><th>品</th><th>数</th><th>値段の目安</th><th>届く時期</th><th>メモ</th></tr></thead>
 <tbody>
 <tr><td><a href="https://www.switchbot.jp/products/switchbot-curtain3" target="_blank" rel="noopener">SwitchBot カーテン3</a></td><td>窓ごとに1〜2台（両開きは2台）</td><td>定価 8,980円／台</td><td>未確認（注文時に Amazon の表示で確認）</td><td>版はレールの形で選ぶ。最大16kg・走行距離3m・静音25dB以下</td></tr>
-<tr><td>SwitchBot ハブ3</td><td>1台</td><td>14,980円（2026-02 値下げ後）</td><td>未確認</td><td>Matter・赤外線・センサー入り。ハブ無しだとスケジュールは5つまで・家の外から動かせない</td></tr>
+<tr><td>SwitchBot ハブ3<span class="pill rec">おすすめ</span></td><td>1台</td><td>約1.5〜1.7万円（時期で変わる）</td><td>未確認</td><td>Matter・赤外線・センサー入り。ハブ無しだとスケジュールは5つまで・家の外から動かせない。エアコンもこれで動かす</td></tr>
+<tr><td><a href="https://www.amazon.co.jp/dp/B0BN5ZG2T8" target="_blank" rel="noopener">SwitchBot シーリングライトプロ 12畳</a></td><td>1台（LDK）</td><td>14,980円（12/21 Amazon）</td><td>注文の1〜3日後（12/21 時点）</td><td>LDK は15.2畳なので少し暗いかも。足りなければフロアライトを足す</td></tr>
+<tr><td><a href="https://www.amazon.co.jp/dp/B09Z6MFKP7" target="_blank" rel="noopener">SwitchBot シーリングライトプロ 8畳</a></td><td>1台（洋室）</td><td>13,980円（12/21 Amazon）</td><td>注文の1〜3日後（12/21 時点）</td><td>洋室は5.2帖なので十分</td></tr>
 <tr><td>カーテン（黒・1級遮光）</td><td>窓ごと</td><td>サイズ次第</td><td>未確認（オーダーは数日〜2週間が多い）</td><td>下の「カーテン本体の条件」で選ぶ</td></tr>
 <tr><td>ソーラーパネル（カーテン3用）</td><td>任意</td><td>未確認</td><td>未確認</td><td>充電の手間をなくす。日が当たる窓だけ</td></tr>
 </tbody></table></div>
-<p class="note">寝室と LDK がどちらも両開きなら、カーテン3が4台＋ハブ3で約5万円。まず寝室だけ（2台＋ハブ3＝約3.3万円）でもいい。</p>
+<p class="note">寝室と LDK がどちらも両開きなら、カーテン3が4台＋ハブ3で約5万円。照明2台を足すと約8万円。照明とハブ3は測らなくても今すぐ買える。カーテン3だけはレールの形を見てから。</p>
 
-<h3>第2段階（あとで足す）</h3>
+<h3>ハブ3 と ハブ4（2026-11-18 発売）どっち？</h3>
+<div class="t-scroll"><table>
+<thead><tr><th>くらべる点</th><th>ハブ3<span class="pill rec">おすすめ</span></th><th>ハブ4</th></tr></thead>
+<tbody>
+<tr><td>値段</td><td>約1.5〜1.7万円</td><td>19,980円（発売記念は12/7まで16,983円）</td></tr>
+<tr><td>声で操作</td><td>できない（Siri 経由なら iPhone から）</td><td>本体にマイク・スピーカー。「Hello Kata」で家電を動かせる</td></tr>
+<tr><td>画面・ボタン</td><td>小さい画面</td><td>2.8インチのカラー画面・ショートカットキー4つ・ダイヤル</td></tr>
+<tr><td>赤外線・センサー・Matter</td><td>あり</td><td>あり（できることは同じ）</td></tr>
+</tbody></table></div>
+<p class="note">iPhone と Siri で操作するなら、ハブ3で足りる。部屋の中で声だけで動かしたくなったらハブ4（約3,000円高い）。どちらを選んでも、カーテン・照明・エアコンは同じように動く。</p>
+
+<h3>あとで足す</h3>
 <ul>
-<li><b>エアコン</b>：今あるエアコンをハブ3の赤外線で動かす（追加の機器なし）。帰宅前につける・夏の日中に冷やす。</li>
-<li><b>照明</b>：照明が付いていない部屋は、ホームアプリに出せるスマート照明を選ぶ。付いている照明は、リモコン式ならハブ3の赤外線で動く。</li>
 <li><b>HomePod mini</b>：位置や日の出で動かしたくなったら。寝室で「おやすみ」と言うだけで全部閉める、もできる。</li>
+</ul>
+
+<h2>Lighting<b>照明（2部屋・引掛シーリング）</b></h2>
+<ul>
+<li><b>天井</b>：12/09 の写真で、2部屋に「引掛シーリング（丸型）」があり照明は付いていないと確認済み。市販のシーリングライトを差して回すだけで付く。真ん中に穴のある白い丸い器具は熱感知器（火災報知用）で、照明ではない。</li>
+<li><b>SwitchBot にする理由</b>：カーテン・エアコンと同じアプリで、タイマー・起きる時刻に点ける・帰る前に点ける、が組める。明るさと色味を無段階で変えられる。</li>
+<li><b>Apple の「ホーム」に出すには</b>：ハブ経由。SwitchBot アプリの「ラボ機能（ベータ版）」から追加すると、シーリングライトプロを「ホーム」から点け消しできたという報告がある（ハブ4で確認・2026-12）。ベータなので、細かい操作は SwitchBot アプリで。</li>
+<li><b>明るさ</b>：12畳用がいちばん大きい。LDK（15.2畳）には少し足りないので、暗く感じたらフロアライト（IKEA などで雰囲気用）を足す。</li>
+<li><b>IKEA をメインにしない理由</b>：日本の天井に付く物はあるが、15畳を1台で照らす明るさの物が少なく、スマホで動かすには IKEA 専用のハブ（DIRIGERA）が別に要る。アプリが SwitchBot と分かれる。</li>
+<li><b>新しい型（参考）</b>：2026-06 に、ハブなしで Matter に直接つながる「RGBICWW シーリングライト」が海外で出た（15インチ＝3,200lm）。明るさがプロより低く、日本の畳数表記もまだないので、今回は見送り。</li>
+</ul>
+
+<h2>Air con<b>備え付けのエアコンをスマホで</b></h2>
+<ul>
+<li><b>仕組み</b>：ハブの赤外線が、エアコンのリモコンと同じ信号を出す。エアコンを買い替える必要はない。ハブはエアコンが見える位置（リモコンを向ける方向）に置く。</li>
+<li><b>できること</b>：外から暖房を入れる（「帰宅30分前」）、起きる前に暖める、室温が18℃を切ったら暖房、夏は28℃を超えたら冷房。ハブの温度センサーで部屋の温度もアプリで見られる。</li>
+<li><b>設定</b>：SwitchBot アプリでエアコンのメーカーを選ぶと、たいていそのまま使える。出てこなければ、今のリモコンのボタンを1つずつ覚えさせる。</li>
+<li><b>気をつける点</b>：赤外線は一方通行なので、アプリの表示は「最後に送った命令」。誰かがリモコンで手で消すと、アプリはそれを知らない。部屋の温度で効いているかを確かめる。</li>
+<li><b>部屋ごとにエアコンがあるなら</b>：ハブ1台で届くのは同じ部屋だけ。LDK と洋室の両方にエアコンがあれば、洋室用にハブ（ハブミニ等）をもう1台。<b>エアコンが何台あるか、次に家で見る。</b></li>
 </ul>
 
 <h2>Curtain spec<b>カーテン本体の条件（自動開閉に合わせる）</b></h2>
@@ -162,12 +207,14 @@ function go(){if(!busy)return;window.scrollTo(0,d.y||0);for(var q in st.s){var e
 <li>レールの形（U型・角型・ポール）→ 写真を撮って送る</li>
 <li>今のカーテンが両開きか片開きか（無ければどちらにするか）</li>
 <li>Wi-Fi ルーターの場所（ハブ3はコンセントと Wi-Fi の届く所に置く）</li>
+<li>エアコンが何台・どの部屋にあるか、メーカー名（リモコンの裏か本体に書いてある）</li>
 </ul>
 
 <h2>Next<b>決める順番</b></h2>
 <ol>
 <li>上の「測ること」を測る（冷蔵庫・洗濯機の置き場と一緒に）</li>
-<li>レールの形が分かったら、カーテン3の版を決めてハブ3と一緒に注文</li>
+<li><b>今すぐ</b>：シーリングライトプロ（12畳・8畳）とハブ3を注文 → 届いたら照明を付け、エアコンをハブに覚えさせる</li>
+<li>レールの形が分かったら、カーテン3の版を決めて注文</li>
 <li>窓のサイズでカーテン（黒・1級遮光）をオーダー</li>
 <li>届いたら SwitchBot アプリでスケジュール → ハブ3をホームアプリに追加 → ショートカットで目覚まし連動</li>
 </ol>
@@ -177,9 +224,11 @@ function go(){if(!busy)return;window.scrollTo(0,d.y||0);for(var q in st.s){var e
 <li>カーテン3の仕様（16kg・3m・25dB・ハブ無しは5パターン）：<a href="https://kakaku.com/item/K0001633786/spec/" target="_blank" rel="noopener">価格.com スペック</a>、<a href="https://dime.jp/genre/1692734/" target="_blank" rel="noopener">DIME</a></li>
 <li>ハブ3（Matter・30台・4センサー・赤外線・14,980円）：<a href="https://gori.me/gadget/159456" target="_blank" rel="noopener">gori.me 発売</a>、<a href="https://gori.me/gadget/163246" target="_blank" rel="noopener">gori.me 値下げ</a></li>
 <li>ハブ3の Works with Apple Home 認証：<a href="https://9to5mac.com/2025/07/01/switchbot-hub-3-gains-works-with-apple-home-certification/" target="_blank" rel="noopener">9to5Mac</a>／カーテンを「ホーム」・Siri から：<a href="https://www.smartwatchlife.jp/84204/" target="_blank" rel="noopener">smartwatchlife</a></li>
+<li>ハブ4（発売日・価格・Hello Kata・2.8インチ画面）：<a href="https://gori.me/gadget/172783" target="_blank" rel="noopener">gori.me</a>、<a href="https://blog.skeg.jp/?p=40282" target="_blank" rel="noopener">skeg</a>／ハブ経由でシーリングライトプロを「ホーム」に：<a href="https://www.smartwatchlife.jp/105686/" target="_blank" rel="noopener">smartwatchlife（2026-12-08）</a></li>
+<li>会社（2015年・深圳・社名の変遷・香港上場）：<a href="https://www.tmtpost.com/7597701.html" target="_blank" rel="noopener">TMTPost</a>／売上の約6割が日本：<a href="https://36kr.jp/450653/" target="_blank" rel="noopener">36Kr Japan</a>／ハブ不要の新型とデータの懸念：<a href="https://zaikei.co.jp/article/20260701/859319.html" target="_blank" rel="noopener">財経新聞（2026-07）</a></li>
 <li>目覚ましを止めたらシーン実行：<a href="https://zenn.dev/yushi_xsr/articles/7a0bc18b1abf24" target="_blank" rel="noopener">zenn</a>／ホームのオートメーションにはホームハブが要る：<a href="https://applemagazine.com/home-app-automations/" target="_blank" rel="noopener">AppleMagazine</a></li>
 </ul>
-<p class="note">価格・届く時期は 2026-12-07 時点の調べ。カーテン3・ハブ3の届く時期は注文時に確認する。</p>
+<p class="note">価格・届く時期は 2026-12-07（カーテン・ハブ）／12-21（照明）／12-26（ハブ4・会社）時点の調べ。届く時期は注文時に確認する。</p>
 </div>
 </body>
 </html>
