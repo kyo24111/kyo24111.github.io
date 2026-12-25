@@ -16,6 +16,7 @@
 
 時間がない時は TL;DR だけで「何者か・何を盗めるか」が分かるようにする。部品は `../_shared/research_tabs.css/js`、Terms タブは terms.js が自動で足す。手本 = `andrew_carnegie.html`。
 
+- **Biography**（任意の4つ目のタブ。2026-12-25〜 手本 = `peter_thiel.html`）：章立ての長文の伝記。`data-pane="bio"`、章は `<div class="sec bio-ch" id="bio-…">`（`<section>` は使わない）。英語の引用は原文を確かめたものだけ＋出典リンク
 - **TL;DR**（`<div class="sec">` ＋ `.sec-label`。`<section>` / `.section-label` は使わない＝chapters に混ざるため）：In One Line / Life in Steps / What They Achieved / Why Legend / Character / Dark Side / Quotes / Lessons for Kyo
 - **Main**（`<section id>` ＋ `.section-label`）：既存本文を削らず、ラベルは `gen_chapters.py` の `CHAPTERS` に揃える。全員必須 = Why Legend / Origins / Achievements / Leadership / Philosophy / Dark Side / Legacy / Quotes / References。用語集は `Glossary`、出典は `References`（どちらも章ページには出さない）
 - 既存の section id は変えない（chapters からの深いリンク先）
