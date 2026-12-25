@@ -101,6 +101,21 @@
     ids.forEach(function (id) { var el = document.getElementById(id); if (el) obs.observe(el); });
   }
 
+  /* 固定目次をヘッダー（.hero）に重ねない：ヘッダーが見えている間はその下から始める */
+  function placeSide() {
+    var hero = document.querySelector('.hero'); if (!hero) return;
+    var navs = [].filter.call(document.querySelectorAll('.side-nav'), function (n) { return getComputedStyle(n).position === 'fixed'; });
+    if (!navs.length) return;
+    if (hero.getBoundingClientRect().left > 220) return;  /* 中央のカード型ヘッダーは横に重ならない */
+    var base = parseFloat(getComputedStyle(navs[0]).top) || 84, last = null;
+    function put() {
+      var t = Math.round(Math.max(base, hero.getBoundingClientRect().bottom + 20));
+      if (t === last) return; last = t;
+      navs.forEach(function (n) { n.style.top = t + 'px'; n.style.maxHeight = 'calc(100vh - ' + (t + 78) + 'px)'; });
+    }
+    put(); addEventListener('scroll', put, { passive: true }); addEventListener('resize', put); addEventListener('load', put);
+  }
+
   /* ---------- price chart ---------- */
   var NS = 'http://www.w3.org/2000/svg';
   function el(t, a, p) { var e = document.createElementNS(NS, t); for (var k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; }
@@ -191,7 +206,7 @@
   function drawCharts() { document.querySelectorAll('.pchart[data-price]').forEach(function (h) { if (h.offsetParent !== null) draw(h); }); }
 
   function init() {
-    tabs(); sideNav(); drawCharts();
+    tabs(); sideNav(); placeSide(); drawCharts();
     var to; window.addEventListener('resize', function () { clearTimeout(to); to = setTimeout(drawCharts, 80); });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
