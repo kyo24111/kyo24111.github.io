@@ -111,3 +111,4 @@
 | [261114_kasumigaseki_capital_deep_research.html](261114_kasumigaseki_capital_deep_research.html) | Kasumigaseki Capital（霞ヶ関キャピタル） | 不動産開発×ファンド（多人数ホテル・冷凍冷蔵倉庫・ホスピス／土地を開発ファンドへ売るモデル） | 2026-11-14 |
 | [261130_nitto_denko_deep_research.html](261130_nitto_denko_deep_research.html) | 日東電工（Nitto Denko） | 光学フィルム・HDD回路基板（CISFLEX）・工業用/半導体テープ（Google Slides版あり＝個人Drive） | 2026-11-30 |
 | [261225_bluefield_energy_deep_research.html](261225_bluefield_energy_deep_research.html) | Bluefield Energy | 電力アグリゲーション（低圧太陽光・系統用蓄電池）／電力小売向けSaaS（Google Slides版あり＝個人Drive） | 2026-12-25 |
+| [261226_smc_deep_research.html](261226_smc_deep_research.html) | SMC（6273） | 空気圧機器の世界最大手・FA／半導体装置向け温調・真空（Google Slides版あり＝個人Drive） | 2026-12-26 |
