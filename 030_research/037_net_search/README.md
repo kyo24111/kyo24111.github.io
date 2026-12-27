@@ -80,6 +80,7 @@ Dwarkesh系ファイルは5セクション構成：原文（verbatim）／英語
 
 | ファイル | 種別 | 題名 | 公開日 | 依頼日 |
 |--------|------|------|--------|--------|
+| [261227_tvasahi_powerx_ito_battery.html](261227_tvasahi_powerx_ito_battery.html) | YouTube | 電力におけるパラダイムシフト — 「5円で貯めて13〜14円」・国産蓄電池・17歳起業→ZOZO→PowerX（テレ朝 Podcast ENERGY LEADERS #7 × 伊藤正裕／PowerX、MC 山口豊） | 2026-12-17 | 2026-12-27 |
 | [261218_xtv_yc_fall2026_fukuyama.html](261218_xtv_yc_fall2026_fukuyama.html) | YouTube | YC 2026秋バッチ総ざらい — 新しい合格ライン「3億→30億→150億」と注目の投資先5社（スタートアップ オフレコ対談 × 福山太郎／Rice Capital） | 2026-12-17 | 2026-12-18 |
 | [261211_ilb_flapping_airplanes_gpu_waste.html](261211_ilb_flapping_airplanes_gpu_waste.html) | Podcast | なぜ全GPUは思ったより無駄にしているのか — データ効率1万倍の賭けとメガカーネル（Invest Like the Best × Flapping Airplanes／Ben & Asher Spector） | 2026-12-10 | 2026-12-11 |
 | [261021_deepmind_gemini4_argon_cornhole.html](261021_deepmind_gemini4_argon_cornhole.html) | YouTube | Gemini 4 Argon、動画を見てヒューマノイドに豆袋投げを覚えさせる — robotics市場の今・狙い・難しさ（Google DeepMind × Apptronik Apollo 2） | 2026-10-13 | 2026-10-21 |
