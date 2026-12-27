@@ -45,7 +45,8 @@
       var tp = document.querySelector('[data-terms-panel]'); if (tp) tp.hidden = true;
       var side = document.getElementById('sideNav'); if (side) side.style.visibility = name === 'main' ? '' : 'hidden';
       try { localStorage.setItem(KEY, name); } catch (e) {}
-      if (!noScroll && bar.getBoundingClientRect().top < 56) bar.scrollIntoView({ block: 'start' });
+      var tt = parseFloat(getComputedStyle(bar).top) || 0;
+      if (!noScroll && bar.getBoundingClientRect().top < tt + 1) scrollTo(0, scrollY + bar.getBoundingClientRect().top - tt);
       drawCharts();
     }
     bar.addEventListener('click', function (e) {
@@ -205,8 +206,33 @@
   }
   function drawCharts() { document.querySelectorAll('.pchart[data-price]').forEach(function (h) { if (h.offsetParent !== null) draw(h); }); }
 
+  /* ---------- 固定タブバーの止まる位置（2026-12-28） ----------
+     上に固定ヘッダー（.snav など position:fixed で top:0 の帯）がある時だけ、その高さの下で止める。
+     無いページで top:56px のままだと、56px のすき間から本文が透けて見えた（Kyo 指摘）。
+     --ptabs-top / --ptabs-bottom を html に置くので、ページ側の sticky 要素は top:var(--ptabs-bottom) で積む。 */
+  function stickTop() {
+    var bar = document.querySelector('[data-tabbar]'); if (!bar) return;
+    var root = document.documentElement;
+    function headerH() {
+      var h = 0;
+      document.querySelectorAll('body *').forEach(function (el) {
+        if (el === bar || bar.contains(el) || el.closest('.side-nav')) return;
+        var cs = getComputedStyle(el); if (cs.position !== 'fixed' || cs.display === 'none' || cs.visibility === 'hidden') return;
+        var r = el.getBoundingClientRect();
+        if (r.top <= 1 && r.bottom > 0 && r.height < 160 && r.width >= innerWidth * 0.5 && r.right > 0 && r.left < innerWidth) h = Math.max(h, Math.round(r.bottom));
+      });
+      return h;
+    }
+    function apply() {
+      var t = headerH();
+      root.style.setProperty('--ptabs-top', t + 'px');
+      root.style.setProperty('--ptabs-bottom', (t + bar.offsetHeight) + 'px');
+    }
+    apply(); addEventListener('resize', apply); addEventListener('load', apply);
+  }
+
   function init() {
-    tabs(); sideNav(); placeSide(); drawCharts();
+    stickTop(); tabs(); sideNav(); placeSide(); drawCharts();
     var to; window.addEventListener('resize', function () { clearTimeout(to); to = setTimeout(drawCharts, 80); });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();

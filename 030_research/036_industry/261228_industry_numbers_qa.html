@@ -48,7 +48,7 @@
     .side-nav-num { font-family:'Poppins',sans-serif; font-size:10.5px; color:var(--subtle); margin-right:6px; }
 
     /* controls */
-    .ctrl { position:sticky; top:0; z-index:6; background:rgba(255,255,255,.97); padding:14px 0 12px; margin-bottom:22px; border-bottom:1px solid var(--border); }
+    .ctrl { position:sticky; top:var(--ptabs-bottom,0px); z-index:6; background:rgba(255,255,255,.97); padding:14px 0 12px; margin-bottom:22px; border-bottom:1px solid var(--border); }
     .ctrl-row { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-bottom:8px; }
     .ctrl-row:last-child { margin-bottom:0; }
     .ctrl-lab { font-family:'Poppins',sans-serif; font-size:10.5px; font-weight:700; letter-spacing:.1em; color:var(--subtle); width:46px; flex:none; }
@@ -80,8 +80,18 @@
     .qa-src a { color:var(--subtle); }
     .qa-src a:hover { color:var(--accent); }
     @media(max-width:560px){ .qa-a, .qa-d, .qa-src { margin-left:0; } .qa { padding:14px 14px 12px; } }
-    .quiz .qa-a, .quiz .qa-d { filter:blur(7px); cursor:pointer; user-select:none; transition:filter .15s; }
-    .quiz .qa.open .qa-a, .quiz .qa.open .qa-d { filter:none; user-select:auto; }
+    .qa { cursor:pointer; }
+    .qa:hover { border-color:#aaa; }
+    .qa-q .tog { margin-left:auto; flex:none; font-family:'Poppins','Noto Sans JP',sans-serif; font-size:11px; font-weight:600; color:var(--subtle); border:1px solid var(--border); border-radius:999px; padding:1px 9px; white-space:nowrap; }
+    .qa.open .qa-q .tog { background:var(--accent); border-color:var(--accent); color:#fff; }
+    .qa-body { display:none; margin-top:10px; padding-top:10px; border-top:1px dashed var(--border); cursor:auto; }
+    .qa.open .qa-body, .allopen .qa-body { display:block; }
+    .cmp { margin:10px 0 0 66px; }
+    .cmp-t { font-size:12px; font-weight:700; color:var(--muted); margin-bottom:6px; }
+    .cmp .t-scroll { margin-bottom:6px; }
+    .cmp ul { margin:6px 0 0 18px; font-size:12.5px; color:#444; line-height:1.7; }
+    @media(max-width:560px){ .cmp { margin-left:0; } }
+    .quiz .qa:not(.open) .qa-a { filter:blur(7px); user-select:none; }
     .empty { padding:40px; text-align:center; color:var(--subtle); font-size:13px; }
 
     /* TL;DR table */
@@ -139,7 +149,7 @@ function go(){if(!busy)return;window.scrollTo(0,d.y||0);for(var q in st.s){var e
   <div class="hero">
     <div class="hero-eyebrow">Industry · Numbers Q&amp;A</div>
     <h1>業界の数字 Q&amp;A</h1>
-    <div class="hero-sub">「LNG の在庫は何日分？」のように、一言で答えられる業界の数字を集めた問題集。重要度を S / A / B の3段で付け、分野・ランク・キーワードで絞れる。答えを隠してクイズにもできる。<br>Last updated: <span id="lu">2026-12-28</span></div>
+    <div class="hero-sub">「LNG の在庫は何日分？」のように、一言で答えられる業界の数字を集めた問題集。重要度を S / A / B の3段で付け、分野・ランク・キーワードで絞れる。問いをタップすると解説が開く。答えを隠してクイズにもできる。<br>Last updated: <span id="lu">2026-12-28</span></div>
     <div class="kv">
       <div><div class="kv-label">Questions</div><div class="kv-val" id="kTotal">—</div><div class="kv-note">全問題数</div></div>
       <div><div class="kv-label">Rank S</div><div class="kv-val" id="kS">—</div><div class="kv-note">必ず覚える数字</div></div>
@@ -166,7 +176,16 @@ function go(){if(!busy)return;window.scrollTo(0,d.y||0);for(var q in st.s){var e
       <p class="note-s">数字は各問いの出典（リンク）の時点のもの。年が古いものは「時点」を見て読む。</p>
     </div>
     <div class="sec" id="t2">
-      <div class="sec-label"><span class="num">02</span><span class="sec-title">S ランクだけ一覧</span><span class="sec-count" id="sCount"></span></div>
+      <div class="sec-label"><span class="num">02</span><span class="sec-title">単位の読み方：kW と kWh</span></div>
+      <div class="legend" style="grid-template-columns:auto 1fr">
+        <b>kW</b><span>その瞬間に流れている電気の<b>勢い</b>（出力）。蛇口の太さ。発電所の大きさ・ピーク需要・蓄電池の出力はこれ。</span>
+        <b>kWh</b><span>ある時間に使った電気の<b>量</b>。タンクの水の量。年間の電力需要・電気料金・蓄電池の容量はこれ。</span>
+        <b>換算</b><span>kWh ÷ 時間 ＝ 平均の kW。日本の年間 8,034億kWh ÷ 8,760時間 ＝ 平均 約9,170万kW。夏のピーク（約1億5,900万kW）はその約1.7倍。</span>
+      </div>
+      <p class="note-s">億kWh ＝ 1億kWh 単位。1兆kWh ＝ 1,000TWh（テラワット時）＝ 10億MWh。</p>
+    </div>
+    <div class="sec" id="t3">
+      <div class="sec-label"><span class="num">03</span><span class="sec-title">S ランクだけ一覧</span><span class="sec-count" id="sCount"></span></div>
       <div id="sTables"></div>
     </div>
   </div>
@@ -184,7 +203,8 @@ function go(){if(!busy)return;window.scrollTo(0,d.y||0);for(var q in st.s){var e
         <button type="button" class="chip on" data-rk="all">すべて</button>
         <button type="button" class="chip" data-rk="S">S</button>
         <button type="button" class="chip" data-rk="SA">S＋A</button>
-        <label class="hide-row"><input type="checkbox" id="quiz"> 答えを隠す（クリックで表示）</label>
+        <label class="hide-row"><input type="checkbox" id="allopen"> 解説をすべて開く</label>
+        <label class="hide-row"><input type="checkbox" id="quiz"> 答えを隠す（タップで表示）</label>
       </div>
       <div class="ctrl-row">
         <input class="search" id="q" type="search" placeholder="キーワードで探す（例：備蓄、中国、kWh）">
@@ -214,6 +234,15 @@ function go(){if(!busy)return;window.scrollTo(0,d.y||0);for(var q in st.s){var e
   var byField = {}; D.forEach(function(d){ (byField[d.field] = byField[d.field] || []).push(d); });
   var fieldsUsed = ORDER.filter(function(f){ return byField[f]; });
   function slug(f){ return 'f' + (ORDER.indexOf(f)+1); }
+  function cmp(c){
+    if (!c) return '';
+    var h = '<div class="cmp">' + (c.title ? '<div class="cmp-t">'+esc(c.title)+'</div>' : '');
+    if (c.rows) h += '<div class="t-scroll"><table class="st"><thead><tr>' + (c.head||[]).map(function(x){ return '<th>'+esc(x)+'</th>'; }).join('') + '</tr></thead><tbody>'
+      + c.rows.map(function(r){ return '<tr>' + r.map(function(x, j){ return '<td'+(j===0?' class="fld"':'')+'>'+esc(x)+'</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>';
+    if (c.notes) h += '<ul>' + c.notes.map(function(x){ return '<li>'+esc(x)+'</li>'; }).join('') + '</ul>';
+    if (c.src) h += '<div class="qa-src" style="margin-left:0">比較の出典：' + c.src.map(function(x){ return '<a href="'+esc(x[1])+'" target="_blank" rel="noopener">'+esc(x[0])+'</a>'; }).join(' ／ ') + '</div>';
+    return h + '</div>';
+  }
   function esc(s){ return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
 
   // hero
@@ -251,10 +280,12 @@ function go(){if(!busy)return;window.scrollTo(0,d.y||0);for(var q in st.s){var e
         var src = d.url ? '<a href="'+esc(d.url)+'" target="_blank" rel="noopener">'+esc(d.src||'出典')+'</a>' : esc(d.src||'');
         if (d.check === 'calc') src += '（計算）';
         html += '<div class="qa '+d.rank+'" data-rank="'+d.rank+'" data-text="'+esc((d.q+' '+d.a+' '+(d.detail||'')+' '+f).toLowerCase())+'">'
-          + '<div class="qa-q"><span class="rk rk-'+d.rank+'">'+d.rank+'</span><span class="qn">Q'+(i+1)+'</span><span>'+esc(d.q)+'</span></div>'
+          + '<div class="qa-q"><span class="rk rk-'+d.rank+'">'+d.rank+'</span><span class="qn">Q'+(i+1)+'</span><span>'+esc(d.q)+'</span><span class="tog">'+(d.compare ? '解説・比較' : '解説')+'</span></div>'
           + '<div class="qa-a">'+esc(d.a)+'</div>'
+          + '<div class="qa-body">'
           + (d.detail ? '<div class="qa-d">'+esc(d.detail)+'</div>' : '')
-          + '<div class="qa-src">'+(d.as_of ? '時点：'+esc(d.as_of)+' ／ ' : '')+'出典：'+src+'</div></div>';
+          + cmp(d.compare)
+          + '<div class="qa-src">'+(d.as_of ? '時点：'+esc(d.as_of)+' ／ ' : '')+'出典：'+src+'</div></div></div>';
       });
       html += '</div>';
     });
@@ -291,7 +322,12 @@ function go(){if(!busy)return;window.scrollTo(0,d.y||0);for(var q in st.s){var e
   document.querySelectorAll('[data-rk]').forEach(function(b){ b.addEventListener('click', function(){ curR = b.getAttribute('data-rk'); document.querySelectorAll('[data-rk]').forEach(function(x){ x.classList.toggle('on', x===b); }); apply(); }); });
   document.getElementById('q').addEventListener('input', function(e){ curQ = e.target.value.trim().toLowerCase(); apply(); });
   document.getElementById('quiz').addEventListener('change', function(e){ list.classList.toggle('quiz', e.target.checked); });
-  list.addEventListener('click', function(e){ if (!list.classList.contains('quiz')) return; var c = e.target.closest('.qa'); if (c && !e.target.closest('a')) c.classList.toggle('open'); });
+  document.getElementById('allopen').addEventListener('change', function(e){ list.classList.toggle('allopen', e.target.checked); });
+  list.addEventListener('click', function(e){
+    if (e.target.closest('a') || e.target.closest('.qa-body')) return;
+    if (window.getSelection && String(window.getSelection()).length) return;
+    var c = e.target.closest('.qa'); if (c) c.classList.toggle('open');
+  });
   apply();
 })();
 </script>
