@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>enechain — 電力の「先の値段」を決めるオンライン市場</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#fff;--surface:#f5f5f5;--card:#f0f0f0;--card2:#e8e8e8;--border:#d8d8d8;--accent:#111;--mid:#444;--muted:#888;--dim:#bbb;--text:#111;--white:#fff}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:'Noto Sans JP',sans-serif;font-size:15px;line-height:1.8}
+  .page{max-width:900px;margin:0 auto;padding:48px 24px 100px}
+  strong{font-weight:700} em{font-style:italic;color:var(--mid)} a{color:var(--accent);text-decoration:underline}
+  h3{font-family:'Poppins',sans-serif;font-size:1rem;font-weight:700;margin:22px 0 10px}
+  .hero{background:var(--accent);color:var(--white);border-radius:16px;padding:40px 40px 36px;margin-bottom:24px;position:relative;overflow:hidden}
+  .hero::after{content:'';position:absolute;bottom:-40px;right:-40px;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.04);pointer-events:none}
+  .hero-badges{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+  .badge{font-family:'Poppins',sans-serif;font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:3px 10px;border-radius:4px;display:inline-block}
+  .badge-white{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.25)}
+  .badge-solid{background:#fff;color:var(--accent)}
+  .hero h1{font-family:'Poppins',sans-serif;font-size:2.4rem;font-weight:800;line-height:1.2;letter-spacing:-.02em;margin-bottom:12px}
+  .hero-sub{font-size:.95rem;color:rgba(255,255,255,.75);max-width:660px;line-height:1.7;margin-bottom:28px}
+  .kpi-row{display:flex;gap:32px;flex-wrap:wrap;padding-top:20px;border-top:1px solid rgba(255,255,255,.2)}
+  .kpi .val{font-family:'Poppins',sans-serif;font-size:1.6rem;font-weight:800;color:#fff;line-height:1;margin-bottom:3px}
+  .kpi .lbl{font-size:10px;color:rgba(255,255,255,.55);letter-spacing:.07em;text-transform:uppercase;font-family:'Poppins',sans-serif}
+  .toc{background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:10px;padding:22px 28px;margin-bottom:32px}
+  .toc-lbl{font-family:'Poppins',sans-serif;font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:14px}
+  .toc ol{list-style:none;column-count:2;column-gap:32px;counter-reset:toc}
+  .toc ol li{counter-increment:toc;padding:4px 0;font-size:13px;color:var(--mid);break-inside:avoid}
+  .toc ol li::before{content:counter(toc,decimal-leading-zero) ". ";color:var(--accent);font-weight:700;font-family:'Poppins',sans-serif;font-size:10px}
+  .toc ol li a{color:var(--text);text-decoration:none}
+  .toc ol li a:hover{text-decoration:underline}
+  .sec{margin-bottom:48px}
+  .sec-label{font-family:'Poppins',sans-serif;font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.12em;margin-bottom:16px;display:flex;align-items:center;gap:10px}
+  .sec-label .num{background:var(--accent);color:#fff;font-size:10px;font-weight:700;width:22px;height:22px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-family:'Poppins',sans-serif;flex-shrink:0}
+  .sec-label::after{content:'';flex:1;height:1px;background:var(--border)}
+  h2{font-family:'Poppins',sans-serif;font-size:1.15rem;font-weight:800;color:var(--text);margin-bottom:16px}
+  p{margin-bottom:14px;font-size:14px;color:var(--text);line-height:1.85}
+  p:last-child{margin-bottom:0}
+  .kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-bottom:16px}
+  .kv-item{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:12px 16px}
+  .kv-item .k{font-family:'Poppins',sans-serif;font-size:9.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
+  .kv-item .v{font-size:13.5px;color:var(--text);font-weight:500;line-height:1.5}
+  .t{width:100%;border-collapse:collapse;font-size:13.5px;margin:12px 0}
+  .t th{background:var(--card2);color:var(--mid);font-family:'Poppins',sans-serif;font-size:9.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:9px 14px;text-align:left;border-bottom:2px solid var(--accent)}
+  .t td{padding:10px 14px;border-bottom:1px solid var(--border);vertical-align:top;line-height:1.6;color:var(--text)}
+  .t tr:last-child td{border-bottom:none}
+  .t tr:hover td{background:var(--surface)}
+  .t td:first-child{font-weight:600;color:var(--text);white-space:nowrap}
+  .timeline{position:relative;padding-left:26px}
+  .timeline::before{content:'';position:absolute;left:7px;top:6px;bottom:6px;width:2px;background:var(--border);border-radius:2px}
+  .tl-item{position:relative;margin-bottom:8px}
+  .tl-item:last-child{margin-bottom:0}
+  .tl-dot{position:absolute;left:-22px;top:14px;width:10px;height:10px;border-radius:50%;border:2px solid var(--accent);background:var(--bg);z-index:1}
+  .tl-dot.filled{background:var(--accent)}
+  .tl-content{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:13px 16px}
+  .tl-header{display:flex;align-items:center;gap:10px;margin-bottom:4px;flex-wrap:wrap}
+  .tl-date{font-family:'Poppins',sans-serif;font-size:10.5px;font-weight:700;color:var(--accent);background:#11111110;border:1px solid #11111125;padding:1px 8px;border-radius:4px;white-space:nowrap}
+  .tl-title{font-size:13.5px;font-weight:700;color:var(--text)}
+  .tl-body{font-size:13px;color:var(--muted);line-height:1.65;margin-top:4px}
+  .tl-body b{color:var(--text);font-weight:600}
+  .callout{background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:0 8px 8px 0;padding:14px 18px;margin:16px 0;font-size:13.5px;color:var(--mid);line-height:1.75}
+  .callout strong{color:var(--text)}
+  .ind-list{display:flex;flex-direction:column;gap:10px;margin:12px 0}
+  .ind-item{display:flex;gap:14px;align-items:flex-start;background:var(--card);border:1px solid var(--border);border-radius:9px;padding:16px 18px}
+  .ind-num{font-family:'Poppins',sans-serif;font-size:.85rem;font-weight:800;color:#fff;background:var(--accent);width:32px;height:32px;border-radius:6px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .ind-title{font-size:.88rem;font-weight:700;color:var(--text);margin-bottom:4px}
+  .ind-desc{font-size:13px;color:var(--mid);line-height:1.7}
+  .warn-box{background:var(--card);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:0 10px 10px 0;padding:18px 22px;margin:16px 0}
+  .warn-box .w-title{font-family:'Poppins',sans-serif;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-bottom:10px}
+  .warn-box ul{padding-left:18px}
+  .warn-box li{font-size:13.5px;color:var(--mid);line-height:1.8;margin-bottom:4px}
+  .warn-box li b{color:var(--text)}
+  .person{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:22px 24px;margin-bottom:14px}
+  .person .p-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:3px}
+  .person .p-name{font-family:'Poppins',sans-serif;font-size:1.05rem;font-weight:800;color:var(--text)}
+  .person .p-role{font-family:'Poppins',sans-serif;font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#fff;background:var(--accent);padding:2px 9px;border-radius:4px}
+  .person .p-line{font-size:12px;color:var(--muted);margin-bottom:12px;line-height:1.7}
+  .person ul{list-style:none;padding:0;margin:0}
+  .person li{font-size:13.5px;color:var(--mid);line-height:1.8;padding:6px 0 6px 16px;position:relative;border-bottom:1px solid var(--border)}
+  .person li:last-child{border-bottom:none}
+  .person li::before{content:'';position:absolute;left:0;top:15px;width:5px;height:5px;border-radius:50%;background:var(--accent)}
+  .person li b,.person li strong{color:var(--text);font-weight:700}
+  .person .p-quote{margin-top:12px;padding:11px 15px;border-left:3px solid var(--accent);background:var(--surface);border-radius:0 8px 8px 0;font-size:13px;line-height:1.8;color:var(--text)}
+  .qa details{background:var(--card);border:1px solid var(--border);border-radius:10px;margin-bottom:8px;overflow:hidden}
+  .qa details[open]{background:var(--bg);border-color:var(--accent)}
+  .qa summary{list-style:none;cursor:pointer;padding:14px 18px;font-size:13.5px;font-weight:700;color:var(--text);display:flex;align-items:flex-start;gap:10px;line-height:1.65}
+  .qa summary::-webkit-details-marker{display:none}
+  .qa summary:hover{background:var(--card2)}
+  .qa details[open] summary:hover{background:var(--surface)}
+  .qa summary::before{content:'Q';font-family:'Poppins',sans-serif;font-size:11px;font-weight:800;color:#fff;background:var(--accent);width:20px;height:20px;border-radius:4px;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+  .qa summary::after{content:'+';margin-left:auto;padding-left:10px;font-family:'Poppins',sans-serif;font-weight:700;color:var(--muted);font-size:1.1rem;line-height:1;flex-shrink:0}
+  .qa details[open] summary::after{content:'\2212'}
+  /* 回答本文。qa-a を付け忘れた <p> でも崩れないよう summary 以外の直下要素すべてに効かせる */
+  .qa details>*:not(summary){margin:0 0 10px;padding:0 18px 0 48px;font-size:13.5px;color:var(--mid);line-height:1.85;overflow-wrap:anywhere}
+  .qa details>*:not(summary):last-child{margin-bottom:16px}
+  .qa details>*:not(summary) b,.qa details>*:not(summary) strong{color:var(--text);font-weight:700}
+  .qa details>*:not(summary) a{color:var(--text)}
+  .qa details>ul,.qa details>ol{padding-left:66px}
+  .col-box{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:26px 28px;margin:22px 0}
+  .col-box .col-lbl{font-family:'Poppins',sans-serif;font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#fff;background:var(--accent);display:inline-block;padding:3px 10px;border-radius:4px;margin-bottom:14px}
+  .col-box h3{margin-top:0;margin-bottom:12px;font-size:1.05rem}
+  .col-box p{font-size:13.5px;line-height:1.9}
+  .col-box .col-sub{font-family:'Poppins',sans-serif;font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--muted);text-transform:uppercase;margin:20px 0 8px;padding-top:16px;border-top:1px solid var(--border)}
+  .col-box blockquote{margin:14px 0;padding:12px 18px;border-left:3px solid var(--accent);background:var(--surface);border-radius:0 8px 8px 0;font-size:13.5px;line-height:1.85;color:var(--text)}
+  .col-num{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:14px 0}
+  .col-num .n{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:12px 14px}
+  .col-num .n .v{font-family:'Poppins',sans-serif;font-size:1.25rem;font-weight:800;line-height:1.1;margin-bottom:3px}
+  .col-num .n .l{font-size:11px;color:var(--muted);line-height:1.5}
+  .qa .qa-a{padding:0 18px 16px 48px;font-size:13.5px;color:var(--mid);line-height:1.8}
+  .qa .qa-a b{color:var(--text)}
+  .sources{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:22px 28px;margin-top:40px}
+  .sources h2{font-family:'Poppins',sans-serif;font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:14px}
+  .sources ul{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:6px 20px}
+  .sources li{font-size:12px;color:var(--mid);padding:4px 0;border-bottom:1px solid var(--border)}
+  .f-stack{display:flex;flex-direction:column;gap:10px;margin:12px 0}
+  .f-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px 20px;display:flex;align-items:center;gap:16px}
+  .f-card.gov{border-left:3px solid var(--mid)}
+  .f-card.corp{border-left:3px solid var(--accent)}
+  .r-badge{font-family:'Poppins',sans-serif;font-size:9.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:3px 10px;border-radius:4px;white-space:nowrap;flex-shrink:0;background:var(--card2);color:var(--mid);border:1px solid var(--border)}
+  .f-card.corp .r-badge{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .f-amount{font-family:'Poppins',sans-serif;font-size:1.4rem;font-weight:800;color:var(--text);flex-shrink:0;min-width:84px}
+  .f-detail{flex:1}
+  .f-date{font-size:10.5px;color:var(--muted);font-family:'Poppins',sans-serif;letter-spacing:.05em;margin-bottom:3px}
+  .f-desc{font-size:13px;color:var(--mid);line-height:1.6}
+  .vc-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+  .vc-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:18px 20px;position:relative}
+  .vc-card.lead{border-top:3px solid var(--accent)}
+  .vc-name{font-family:'Poppins',sans-serif;font-size:.95rem;font-weight:700;color:var(--text);margin-bottom:2px}
+  .vc-role{font-size:10px;color:var(--muted);font-family:'Poppins',sans-serif;letter-spacing:.06em;text-transform:uppercase;margin-bottom:10px}
+  .vc-desc{font-size:12.5px;color:var(--mid);line-height:1.65}
+  .lead-tag{position:absolute;top:14px;right:14px;background:var(--accent);color:#fff;font-family:'Poppins',sans-serif;font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:3px 8px;border-radius:3px}
+  .t-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:12px 0}
+  .t-wrap .t{min-width:560px;margin:0}
+  @media (max-width:640px){.qa details>*:not(summary){padding-left:18px}.qa details>ul,.qa details>ol{padding-left:36px}.vc-grid{grid-template-columns:1fr}.f-card{flex-wrap:wrap}.toc ol{column-count:1}.kv{grid-template-columns:1fr 1fr}.sources ul{grid-template-columns:1fr}.kpi-row{gap:18px}.hero{padding:28px 24px}.hero h1{font-size:1.7rem}}
+</style>
+<style>
+body{padding-top:56px!important;padding-bottom:68px!important}
+.snav{position:fixed;top:0;left:0;right:0;height:56px;background:#111;display:flex;align-items:center;justify-content:space-between;padding:0 28px;z-index:9999;font-family:'Poppins',sans-serif}
+.snav-logo{color:#fff;text-decoration:none;font-size:13px;font-weight:700;letter-spacing:.02em}
+.snav-btn{background:none;border:none;cursor:pointer;padding:6px;display:flex;flex-direction:column;gap:5px}
+.snav-btn span{display:block;width:20px;height:1.5px;background:#fff;transition:all .2s ease}
+.snav-btn.open span:nth-child(1){transform:translateY(6.5px) rotate(45deg)}
+.snav-btn.open span:nth-child(2){opacity:0}
+.snav-btn.open span:nth-child(3){transform:translateY(-6.5px) rotate(-45deg)}
+.snav-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9998;cursor:pointer}
+.snav-overlay.open{display:block}
+.snav-panel{position:fixed;top:0;right:0;bottom:0;width:min(260px,80vw);background:#111;z-index:9999;transform:translateX(100%);transition:transform .25s ease;padding:68px 32px 72px;font-family:'Poppins',sans-serif;overflow-y:auto}
+.snav-panel.open{transform:translateX(0)}
+.snav-sec{margin-bottom:28px}
+.snav-sec-label{color:rgba(255,255,255,.35);font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;margin-bottom:8px}
+.snav-a{display:block;color:rgba(255,255,255,.8);text-decoration:none;font-size:13px;font-weight:600;padding:5px 0}
+.snav-a:hover{color:#fff}
+.snav-footer{position:fixed;bottom:0;left:0;right:0;height:62px;background:#111;border-top:1px solid #222;display:flex;align-items:center;justify-content:center;padding:0 28px;font-family:'Poppins',sans-serif;z-index:9997}
+.snav-footer-sns{display:flex;gap:20px}
+.snav-footer-sns a{color:rgba(255,255,255,.4);text-decoration:none;font-size:11px}
+.snav-footer-sns a:hover{color:rgba(255,255,255,.9)}
+</style>
+<style>
+/* 左サイド目次（scroll-spy）。本文900px中央寄せなので、左余白が目次幅を超える1400px以上でだけ出す */
+.side-nav{position:fixed;left:20px;top:84px;width:200px;max-height:calc(100vh - 162px);overflow-y:auto;padding:12px 0 32px;z-index:10;scrollbar-width:thin;display:none}
+.side-nav::-webkit-scrollbar{width:4px}
+.side-nav::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+@media (min-width:1400px){.side-nav{display:block}}
+.side-nav-title{font-family:'Poppins',sans-serif;font-size:10.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);padding-left:14px;margin-bottom:8px}
+.side-nav-list{list-style:none;padding:0;margin:0}
+.side-nav-link{display:block;color:#a8a8a8;text-decoration:none;padding:6px 8px 6px 14px;border-left:2px solid transparent;font-size:12px;line-height:1.45;transition:color .15s,border-color .15s,background .15s}
+.side-nav-link:hover{color:var(--text);border-left-color:var(--border)}
+.side-nav-link.active{color:var(--accent);font-weight:700;border-left-color:var(--accent);background:var(--surface)}
+.side-nav-num{font-family:'Poppins',sans-serif;font-size:10.5px;color:var(--muted);margin-right:6px}
+html{scroll-behavior:smooth}
+.raw{border:1px solid var(--border);border-radius:10px;margin:12px 0;background:var(--card)}
+.raw>summary{cursor:pointer;padding:14px 18px;font-size:13.5px;font-weight:700}
+.raw>div{padding:0 14px 14px}
+.note{font-size:12px;color:var(--muted)}
+</style>
+<style>
+.chart{margin:14px 0 6px}
+.chart svg{max-width:100%}
+.hero-updated{font-family:'Poppins',sans-serif;font-size:11px;color:rgba(255,255,255,.6);margin:-14px 0 22px;letter-spacing:.04em}
+.t td.num,.t th.num{text-align:right;white-space:nowrap}
+</style>
+<link rel="stylesheet" href="../_shared/research_tabs.css">
+<style>.fg{margin:16px 0}.fg-s{overflow-x:auto;border:1px solid var(--border);border-radius:8px;background:#fff;padding:10px}.fg img{display:block;width:100%;max-width:none;height:auto}.fg figcaption,.phs figcaption{font-size:11.5px;color:#666;line-height:1.65;margin-top:6px}.phs{display:grid;gap:12px;margin:16px 0}.phs.n2{grid-template-columns:1fr 1fr}.phs.n3{grid-template-columns:repeat(3,1fr)}.phs figure{margin:0;min-width:0}.phs img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:8px}.phs figcaption span{font-size:10px;color:#777}.phs a{color:inherit}.gl{background:#fbf7ea;border:1px solid #e6d9a8;border-left:3px solid #b8962e;border-radius:0 8px 8px 0;padding:10px 14px;margin:14px 0;font-size:13px;line-height:1.75}.gl dt{font-weight:700;display:inline}.gl dt::after{content:'とは？'}.gl dd{display:inline;margin:0 0 0 6px;color:var(--mid)}.gl div{margin:2px 0}@media(max-width:640px){.phs.n2,.phs.n3{grid-template-columns:1fr}}</style><style>.fig{margin:18px 0}.fig .fig-t{font-weight:700;font-size:13.5px;margin-bottom:8px}.fig figcaption{font-size:11.5px;color:#666;line-height:1.65;margin-top:6px}</style></head>
+<body>
+<!-- crumbs:start --><style>.wl-crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:6px;max-width:100%;padding:10px 16px;font-family:Poppins,"Noto Sans JP",sans-serif;font-size:11px;font-weight:500;letter-spacing:.04em;line-height:1.4;color:#888;background:#fff;border-bottom:1px solid #eee;position:relative;z-index:5}.wl-crumbs a{color:#888;text-decoration:none}.wl-crumbs a:hover{color:#111;text-decoration:underline}.wl-crumbs .s{color:#ccc}.wl-crumbs .c{color:#111;font-weight:700}@media print{.wl-crumbs{display:none}}</style><nav class="wl-crumbs" aria-label="breadcrumb"><a href="../../index.html">24111</a><span class="s">/</span><a href="../index.html">research</a><span class="s">/</span><a href="index.html">company</a><span class="s">/</span><span class="c">enechain</span></nav><script>if(location.protocol!=="file:"){var c=document.currentScript.previousElementSibling;if(c)c.remove()}</script><script>/* keep-pos: リロードしても見ていた位置（スクロール・タブ・開いた<details>・内側スクロール）を保つ */
+(function(){var ss;try{ss=window.sessionStorage;ss.getItem('x')}catch(e){return}
+try{history.scrollRestoration='manual'}catch(e){}
+var K='wl-pos:'+location.pathname,TAB='[data-view],[data-tab],[role="tab"],.tab,.tab-btn',st={y:0,s:{},t:[]},busy=true,tm;
+function P(el){var p=[];while(el&&el.nodeType===1&&el!==document.body){if(el.id){p.unshift('#'+CSS.escape(el.id));return p.join('>')}
+var i=1,x=el;while((x=x.previousElementSibling))i++;p.unshift(el.tagName.toLowerCase()+':nth-child('+i+')');el=el.parentElement}p.unshift('body');return p.join('>')}
+function Q(q){try{return document.querySelector(q)}catch(e){return null}}
+function save(){if(busy)return;st.y=window.scrollY;st.d=[].map.call(document.querySelectorAll('details'),function(d){return d.open?1:0}).join('');
+try{ss.setItem(K,JSON.stringify(st))}catch(e){}}
+function later(){if(busy)return;clearTimeout(tm);tm=setTimeout(save,150)}
+document.addEventListener('scroll',function(e){var t=e.target;if(t&&t.nodeType===1&&!busy)st.s[P(t)]=t.scrollTop;later()},true);
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest(TAB);if(!b||!e.isTrusted)return;
+var g=P(b.parentElement);st.t=st.t.filter(function(x){return x.g!==g});st.t.push({g:g,p:P(b)});st.t=st.t.slice(-6);later()},true);
+document.addEventListener('toggle',later,true);addEventListener('pagehide',save);
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')save()});
+function stop(){if(busy){busy=false;save()}}
+['wheel','touchstart','keydown','mousedown'].forEach(function(n){addEventListener(n,stop,{capture:true,passive:true})});
+addEventListener('load',function(){var d;try{d=JSON.parse(ss.getItem(K)||'null')}catch(e){}
+var nt;try{nt=performance.getEntriesByType('navigation')[0].type}catch(e){}
+/* リンクで来た時は復元しない（リロード・戻る/進むだけ） */
+if(!d||(nt&&nt!=='reload'&&nt!=='back_forward')){busy=false;return}st=d;st.s=st.s||{};st.t=st.t||[];
+st.t.forEach(function(x){var b=Q(x.p);if(b&&!b.classList.contains('on')&&!b.classList.contains('active')&&b.getAttribute('aria-selected')!=='true')b.click()});
+if(d.d)[].forEach.call(document.querySelectorAll('details'),function(el,i){if(d.d[i]==='1')el.open=true});
+function go(){if(!busy)return;window.scrollTo(0,d.y||0);for(var q in st.s){var el=Q(q);if(el)el.scrollTop=st.s[q]}}
+[0,60,160,320,640,1100,1700].forEach(function(t){setTimeout(go,t)});setTimeout(stop,1800)})})();</script><!-- crumbs:end -->
+
+<div class="snav">
+  <a class="snav-logo" href="/index.html">24111</a>
+  <button class="snav-btn" id="snavBtn" onclick="snavToggle()" aria-label="menu"><span></span><span></span><span></span></button>
+</div>
+<div class="snav-overlay" id="snavOverlay" onclick="snavToggle()"></div>
+<nav class="snav-panel" id="snavPanel">
+  <a class="snav-a" href="/index.html" style="opacity:.5;margin-bottom:20px;padding-bottom:20px;border-bottom:1px solid rgba(255,255,255,.1)">home</a>
+  <div class="snav-sec">
+    <div class="snav-sec-label">Ideas</div>
+    <a class="snav-a" href="/01_business_ideas/index.html">business ideas</a>
+  </div>
+  <div class="snav-sec">
+    <div class="snav-sec-label">Research</div>
+    <a class="snav-a" href="/030_research/032_geo-history/index.html">geo-history</a>
+    <a class="snav-a" href="/030_research/033_legend/index.html">legend</a>
+    <a class="snav-a" href="/030_research/035_company/index.html">company</a>
+    <a class="snav-a" href="/030_research/036_industry/index.html">industry</a>
+    <a class="snav-a" href="/030_research/037_net_search/index.html">net search</a>
+    <a class="snav-a" href="/030_research/039_startup_news/index.html">startup news</a>
+  </div>
+  <div class="snav-sec">
+    <div class="snav-sec-label">Personal</div>
+    <a class="snav-a" href="/040_personal/profile/profile.html">profile</a>
+    <a class="snav-a" href="/040_personal/0411_books/books.html">books</a>
+    <a class="snav-a" href="/040_personal/0420_health/260419_health.html">health</a>
+    <a class="snav-a" href="/040_personal/0451_travel/flight_record/flight_record.html">flights</a>
+  </div>
+</nav>
+<script>function snavToggle(){document.getElementById('snavBtn').classList.toggle('open');document.getElementById('snavPanel').classList.toggle('open');document.getElementById('snavOverlay').classList.toggle('open')}</script>
+<aside class="side-nav" id="sideNav" aria-label="目次"></aside>
+<div class="page" data-terms-root>
+
+<div class="hero">
+  <div class="hero-badges"><span class="badge badge-solid">Company Deep Research</span><span class="badge badge-white">Energy Trading</span><span class="badge badge-white">Marketplace</span><span class="badge badge-white">Series B</span></div>
+  <h1>enechain</h1>
+  <div class="hero-updated">Created: 2026-12-27 ／ Last updated: 2026-12-27</div>
+  <div class="hero-sub">電力会社どうしが「将来の電気」を売り買いする<strong>オンライン市場 eSquare</strong>を運営する。もとは電話とブローカーで決めていた相対取引を画面に載せ、日本最大の場にした。創業は2019年、代表は関西電力・米国の資源商社・BCG出身の野澤遼氏。未上場で、売上は非公表。</div>
+  <div class="kpi-row">
+    <div class="kpi"><div class="val">3.4兆円</div><div class="lbl">Cumulative GTV (2026-04)</div></div>
+    <div class="kpi"><div class="val">1.2兆円</div><div class="lbl">LTM GTV</div></div>
+    <div class="kpi"><div class="val">約300社</div><div class="lbl">Participants</div></div>
+    <div class="kpi"><div class="val">126.5億円</div><div class="lbl">Total Raised (incl. Debt)</div></div>
+    <div class="kpi"><div class="val">411億円</div><div class="lbl">Est. Valuation (INITIAL)</div></div>
+  </div>
+</div>
+<div class="ptabs" data-tabbar role="tablist"><button type="button" class="on" data-tab="tldr">TL;DR</button><button type="button" data-tab="main">Main</button></div>
+<div class="pane" data-pane="tldr">
+
+<div class="sec" id="t1"><div class="sec-label"><span class="num">01</span>In One Line</div>
+<div class="oneliner">電気の<b>「先の分」を売り買いする市場</b>を作った会社。株でいえば証券取引所、為替でいえば先物予約の窓口にあたる。電力会社は電気の値段の乱高下に備えて前もって値段を決めておきたいが、日本にはその場が乏しかった。enechainはそこに<b>中立の第三者</b>として入り、取引額は累計3.4兆円、参加は約300社になった。</div></div>
+
+<div class="sec" id="t2">
+  <div class="sec-label"><span class="num">02</span>Why Now</div>
+  <h2>なぜ「先の電気の市場」が要るのか</h2>
+<p>2016年に電気の小売が全面自由化され、新しく電気を売る会社（新電力）が約700社生まれた。多くは自前の発電所を持たず、日々の市場（JEPX）で電気を仕入れる。ところがこの値段は激しく動く。2021年1月には30分の値段が<b>251円/kWh</b>まで跳ね上がった（ふだんは10円前後）。2021年4月時点の新電力706社のうち、2024年3月までに<b>119社</b>が撤退または倒産した。</p>
+<p>値段の乱高下に備えるには、「来年の電気をいくらで買う」と前もって決める取引（ヘッジ）が要る。だが相手探しは電話頼みで、値段も外から見えなかった。野澤氏はこれを「<b>暗闇のなかで殴り合いしている状態</b>」と呼ぶ。<a class="more" href="#s2">Mainで詳しく →</a></p>
+<div class="fig"><div class="fg-s" tabindex="0" aria-label="電気の値段が決まる3つの場"><svg viewBox="0 0 760 306" width="100%" role="img" aria-label="電気の値段が決まる3つの場（先物・相対・スポット）" style="display:block;min-width:760px;max-width:760px"><defs><marker id="art" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#888"/></marker></defs><text x="0" y="14" font-size="13" fill="#111" text-anchor="start" font-weight="700" font-family="'Noto Sans JP',sans-serif">電気を「いつの分」売り買いするかで、場所が分かれる</text><text x="0" y="66" font-size="14" fill="#111" text-anchor="start" font-weight="700" font-family="'Noto Sans JP',sans-serif">先物</text><text x="0" y="86" font-size="11" fill="#888" text-anchor="start" font-weight="400" font-family="Poppins,'Noto Sans JP',sans-serif">取引所</text><rect x="170" y="40" width="430" height="62" rx="8" fill="#f0f0f0" stroke="#111" stroke-width="1"/><text x="184" y="66" font-size="12.5" fill="#111" text-anchor="start" font-weight="700" font-family="'Noto Sans JP',sans-serif">TOCOM・EEX：お金だけで精算（差金決済）。清算機関が相手を保証</text><text x="184" y="87" font-size="11.5" fill="#444" text-anchor="start" font-weight="400" font-family="'Noto Sans JP',sans-serif">年・四半期・月の商品が中心</text><text x="0" y="144" font-size="14" fill="#111" text-anchor="start" font-weight="700" font-family="'Noto Sans JP',sans-serif">相対・先渡</text><text x="0" y="164" font-size="11" fill="#888" text-anchor="start" font-weight="400" font-family="Poppins,'Noto Sans JP',sans-serif">OTC</text><rect x="170" y="118" width="470" height="62" rx="8" fill="#111" stroke="#111" stroke-width="1"/><text x="184" y="144" font-size="12.5" fill="#fff" text-anchor="start" font-weight="700" font-family="'Noto Sans JP',sans-serif">電話・ブローカー → いまは eSquare Live（enechain）が最大の場</text><text x="184" y="165" font-size="11.5" fill="#fff" text-anchor="start" font-weight="400" font-family="'Noto Sans JP',sans-serif">現物の受け渡しまで約束。年物・月物・週物など</text><text x="0" y="222" font-size="14" fill="#111" text-anchor="start" font-weight="700" font-family="'Noto Sans JP',sans-serif">スポット</text><text x="0" y="242" font-size="11" fill="#888" text-anchor="start" font-weight="400" font-family="Poppins,'Noto Sans JP',sans-serif">JEPX</text><rect x="520" y="196" width="220" height="62" rx="8" fill="#e8e8e8" stroke="#111" stroke-width="1"/><text x="534" y="222" font-size="12.5" fill="#111" text-anchor="start" font-weight="700" font-family="'Noto Sans JP',sans-serif">前日・当日の30分ごと</text><text x="534" y="243" font-size="11.5" fill="#444" text-anchor="start" font-weight="400" font-family="'Noto Sans JP',sans-serif">価格が乱高下</text><line x1="170" y1="282" x2="740" y2="282" stroke="#888" stroke-width="1.5" marker-end="url(#art)"/><text x="170" y="300" font-size="11" fill="#444" text-anchor="start" font-weight="400" font-family="'Noto Sans JP',sans-serif">数年先の分</text><text x="740" y="300" font-size="11" fill="#444" text-anchor="end" font-weight="400" font-family="'Noto Sans JP',sans-serif">今日・明日の分</text></svg></div><figcaption>enechainが入ったのは真ん中の「相対」。先物とスポットの間で、細かい条件を合わせて現物を受け渡す取引</figcaption></div>
+</div>
+
+<div class="sec" id="t3">
+  <div class="sec-label"><span class="num">03</span>How It Makes Money</div>
+  <h2>どうやって稼ぐのか</h2>
+<div class="flow"><div class="fs"><div class="fs-n">1</div><div class="fs-t">注文を集める</div><div class="fs-d">発電会社・新電力・商社が「いつの電気を、いくらで」と注文を出す</div></div><div class="fa" aria-hidden="true">→</div><div class="fs"><div class="fs-n">2</div><div class="fs-t">約定させる</div><div class="fs-d">名前を伏せたまま、条件が合えば自動で成立（eSquare Live）</div></div><div class="fa" aria-hidden="true">→</div><div class="fs"><div class="fs-n">3</div><div class="fs-t">支払いを保証</div><div class="fs-d">相手が潰れても困らないよう、子会社 eClear が間に入る</div></div><div class="fa" aria-hidden="true">→</div><div class="fs"><div class="fs-n">4</div><div class="fs-t">周りも売る</div><div class="fs-d">リスク管理・需給管理のソフト、データ、燃料ヘッジ、環境価値の市場</div></div></div>
+<p>中心は<b>取引のたびに入る手数料</b>とみられる。会社自身も「マーケットプレイスなので取引量が売上を決める」と説明している。ただし料率も売上も公表していない。周りにソフト（eScan・eBalance）やデータ（eCompass）を足し、取引が少ない日も入る収入を厚くしている。<a class="more" href="#s3">Mainで詳しく →</a></p>
+<div class="fig"><div class="fg-s" tabindex="0" aria-label="enechainの事業の地図"><svg viewBox="0 0 760 320" width="100%" role="img" aria-label="enechainの事業の地図" style="display:block;min-width:760px;max-width:760px"><defs><marker id="pmt" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#888"/></marker></defs><text x="0" y="14" font-size="13" fill="#111" text-anchor="start" font-weight="700" font-family="'Noto Sans JP',sans-serif">真ん中の市場に、周りの機能を足していく</text><rect x="20" y="30" width="210" height="52" rx="8" fill="#f0f0f0" stroke="#bbb"/><text x="125" y="52" font-size="12.5" fill="#111" text-anchor="middle" font-weight="700" font-family="'Noto Sans JP',sans-serif">発電する会社</text><text x="125" y="71" font-size="10.5" fill="#444" text-anchor="middle" font-weight="400" font-family="'Noto Sans JP',sans-serif">旧一般電気事業者・JERAなど</text><line x1="125" y1="84" x2="330" y2="128" stroke="#888" stroke-width="1.4" marker-end="url(#pmt)"/><rect x="275" y="30" width="210" height="52" rx="8" fill="#f0f0f0" stroke="#bbb"/><text x="380" y="52" font-size="12.5" fill="#111" text-anchor="middle" font-weight="700" font-family="'Noto Sans JP',sans-serif">トレーダー・商社</text><text x="380" y="71" font-size="10.5" fill="#444" text-anchor="middle" font-weight="400" font-family="'Noto Sans JP',sans-serif">国内外</text><line x1="380" y1="84" x2="380" y2="128" stroke="#888" stroke-width="1.4" marker-end="url(#pmt)"/><rect x="530" y="30" width="210" height="52" rx="8" fill="#f0f0f0" stroke="#bbb"/><text x="635" y="52" font-size="12.5" fill="#111" text-anchor="middle" font-weight="700" font-family="'Noto Sans JP',sans-serif">電気を売る会社</text><text x="635" y="71" font-size="10.5" fill="#444" text-anchor="middle" font-weight="400" font-family="'Noto Sans JP',sans-serif">新電力・小売電気事業者</text><line x1="635" y1="84" x2="430" y2="128" stroke="#888" stroke-width="1.4" marker-end="url(#pmt)"/><rect x="230" y="132" width="300" height="70" rx="10" fill="#111"/><text x="380" y="160" font-size="17" fill="#fff" text-anchor="middle" font-weight="800" font-family="Poppins,'Noto Sans JP',sans-serif">eSquare Live</text><text x="380" y="184" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="400" font-family="'Noto Sans JP',sans-serif">注文を出すと自動で約定する電気の市場</text><rect x="580" y="140" width="160" height="54" rx="8" fill="#fff" stroke="#111" stroke-dasharray="4,3"/><text x="660" y="162" font-size="12" fill="#111" text-anchor="middle" font-weight="700" font-family="'Noto Sans JP',sans-serif">JEPX（スポット）</text><text x="660" y="181" font-size="10.5" fill="#444" text-anchor="middle" font-weight="400" font-family="'Noto Sans JP',sans-serif">for JEPX で同じ画面から発注</text><line x1="532" y1="167" x2="578" y2="167" stroke="#888" stroke-width="1.4" marker-end="url(#pmt)"/><rect x="20" y="240" width="165" height="74" rx="8" fill="#fff" stroke="#111"/><text x="102" y="262" font-size="13" fill="#111" text-anchor="middle" font-weight="800" font-family="Poppins,'Noto Sans JP',sans-serif">eClear</text><text x="102" y="282" font-size="11" fill="#111" text-anchor="middle" font-weight="400" font-family="'Noto Sans JP',sans-serif">取引の相手を保証</text><text x="102" y="301" font-size="10.5" fill="#888" text-anchor="middle" font-weight="400" font-family="'Noto Sans JP',sans-serif">三菱UFJ銀行が49%</text><line x1="102" y1="238" x2="260" y2="206" stroke="#888" stroke-width="1.2" marker-end="url(#pmt)"/><rect x="205" y="240" width="165" height="74" rx="8" fill="#fff" stroke="#111"/><text x="287" y="262" font-size="13" fill="#111" text-anchor="middle" font-weight="800" font-family="Poppins,'Noto Sans JP',sans-serif">eXstend</text><text x="287" y="282" font-size="11" fill="#111" text-anchor="middle" font-weight="400" font-family="'Noto Sans JP',sans-serif">燃料価格のヘッジ</text><text x="287" y="301" font-size="10.5" fill="#888" text-anchor="middle" font-weight="400" font-family="'Noto Sans JP',sans-serif">SMBCグループと50%ずつ</text><line x1="287" y1="238" x2="287" y2="206" stroke="#888" stroke-width="1.2" marker-end="url(#pmt)"/><rect x="390" y="240" width="165" height="74" rx="8" fill="#fff" stroke="#111"/><text x="472" y="262" font-size="13" fill="#111" text-anchor="middle" font-weight="800" font-family="Poppins,'Noto Sans JP',sans-serif">JCEX</text><text x="472" y="282" font-size="11" fill="#111" text-anchor="middle" font-weight="400" font-family="'Noto Sans JP',sans-serif">環境価値の市場</text><text x="472" y="301" font-size="10.5" fill="#888" text-anchor="middle" font-weight="400" font-family="'Noto Sans JP',sans-serif">J-クレジット・非化石証書</text><line x1="472" y1="238" x2="472" y2="206" stroke="#888" stroke-width="1.2" marker-end="url(#pmt)"/><rect x="575" y="240" width="165" height="74" rx="8" fill="#fff" stroke="#111"/><text x="657" y="262" font-size="13" fill="#111" text-anchor="middle" font-weight="800" font-family="Poppins,'Noto Sans JP',sans-serif">SaaS・データ</text><text x="657" y="282" font-size="11" fill="#111" text-anchor="middle" font-weight="400" font-family="'Noto Sans JP',sans-serif">eScan・eBalance</text><text x="657" y="301" font-size="10.5" fill="#888" text-anchor="middle" font-weight="400" font-family="'Noto Sans JP',sans-serif">eCompass</text><line x1="657" y1="238" x2="500" y2="206" stroke="#888" stroke-width="1.2" marker-end="url(#pmt)"/></svg></div><figcaption>持ち分は三菱UFJ銀行・SMFGの発表。SaaSの売上や料金は非公表</figcaption></div>
+</div>
+
+<div class="sec" id="t4">
+  <div class="sec-label"><span class="num">04</span>Key Numbers</div>
+  <h2>数字でつかむ</h2>
+<div class="tl-kpis"><div class="k"><div class="v">900億 → 1兆 → 1.2兆円</div><div class="l">年間の取引額。Series A時（2022年頃）→ Series B時（2024年春）→ 2026年4月までの12か月</div></div><div class="k"><div class="v">約2兆 → 3兆超 → 3.4兆円</div><div class="l">累計の取引額。2024年10月 → 2026年1月 → 2026年4月</div></div><div class="k"><div class="v">約250 → 約300社</div><div class="l">取引に参加する会社の数（2024年 → 2025年1月以降の会社資料）</div></div><div class="k"><div class="v">25倍超</div><div class="l">eSquare Live の画面での取引量。前の年と比べた伸び（2026年1月の発表）</div></div><div class="k"><div class="v">144名</div><div class="l">従業員（2026年4月1日）。社会保険の加入者は145人（2026年7月）</div></div><div class="k"><div class="v">97%</div><div class="l">日本の電力先物のうち独EEXが占める割合（2025年、EEX発表）。残りの大半が東京商品取引所（TOCOM）</div></div></div><p><a class="more" href="#s5">Mainで詳しく →</a></p>
+</div>
+
+<div class="sec" id="t5a">
+  <div class="sec-label"><span class="num">05</span>Founders</div>
+  <h2>誰がやっているのか</h2>
+<p><b>野澤 遼</b>（代表）は東大経済学部から<b>関西電力</b>へ。LNGの調達・取引と、電力の取引部署の立ち上げを担った。東日本大震災で燃料の値段に振り回され、「市場の暴力性に打ちのめされた」。Wharton でMBAを取り、<b>米国の資源商社で電力トレーダー</b>として米国の電力市場（PJM・ERCOT）を売買。スマホで数億円の取引が決まる米国の市場に衝撃を受けた。<b>BCG</b>でエネルギー企業を助言した後、2年の準備を経て2019年に創業した。目標の人物は、電力の電子取引から始めて米国の証券取引所の親会社まで育てた<b>ICE創業者 Jeffrey Sprecher</b>。</p>
+<div class="fig"><div class="fg-s" tabindex="0" aria-label="野澤遼氏の歩み"><svg viewBox="0 0 760 176" width="100%" role="img" aria-label="野澤遼氏の経歴" style="display:block;min-width:760px;max-width:760px"><text x="0" y="14" font-size="13" fill="#111" text-anchor="start" font-weight="700" font-family="'Noto Sans JP',sans-serif">野澤 遼氏の歩み</text><rect x="20.0" y="70" width="203.7" height="44" rx="4" fill="#e8e8e8"/><text x="122.85714285714286" y="89" font-size="11.5" fill="#111" text-anchor="middle" font-weight="700" font-family="'Noto Sans JP',sans-serif">関西電力</text><text x="122.85714285714286" y="105" font-size="10.5" fill="#111" text-anchor="middle" font-weight="400" font-family="'Noto Sans JP',sans-serif">LNG調達・取引</text><rect x="225.7" y="70" width="66.6" height="44" rx="4" fill="#f0f0f0"/><text x="260.0" y="89" font-size="11.5" fill="#111" text-anchor="middle" font-weight="700" font-family="'Noto Sans JP',sans-serif">Wharton</text><text x="260.0" y="105" font-size="10" fill="#111" text-anchor="middle" font-weight="400" font-family="'Noto Sans JP',sans-serif">MBA</text><rect x="294.3" y="70" width="66.6" height="44" rx="4" fill="#bbb"/><text x="328.57142857142856" y="89" font-size="11.5" fill="#111" text-anchor="middle" font-weight="700" font-family="'Noto Sans JP',sans-serif">米資源商社</text><text x="328.57142857142856" y="105" font-size="10" fill="#111" text-anchor="middle" font-weight="400" font-family="'Noto Sans JP',sans-serif">トレーダー</text><rect x="362.9" y="70" width="100.9" height="44" rx="4" fill="#888"/><text x="414.2857142857143" y="89" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="700" font-family="'Noto Sans JP',sans-serif">BCG</text><text x="414.2857142857143" y="105" font-size="10.5" fill="#fff" text-anchor="middle" font-weight="400" font-family="'Noto Sans JP',sans-serif">エネルギー助言</text><rect x="465.7" y="70" width="272.3" height="44" rx="4" fill="#111"/><text x="602.8571428571429" y="89" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="700" font-family="'Noto Sans JP',sans-serif">enechain</text><text x="602.8571428571429" y="105" font-size="10.5" fill="#fff" text-anchor="middle" font-weight="400" font-family="'Noto Sans JP',sans-serif">創業・CEO</text><line x1="20.0" y1="118" x2="20.0" y2="124" stroke="#888"/><text x="20.0" y="138" font-size="10.5" fill="#444" text-anchor="middle" font-weight="400" font-family="Poppins,'Noto Sans JP',sans-serif">2006</text><line x1="191.4" y1="118" x2="191.4" y2="124" stroke="#888"/><text x="191.42857142857142" y="138" font-size="10.5" fill="#444" text-anchor="middle" font-weight="400" font-family="Poppins,'Noto Sans JP',sans-serif">2011</text><line x1="294.3" y1="118" x2="294.3" y2="124" stroke="#888"/><text x="294.2857142857143" y="138" font-size="10.5" fill="#444" text-anchor="middle" font-weight="400" font-family="Poppins,'Noto Sans JP',sans-serif">2014</text><line x1="362.9" y1="118" x2="362.9" y2="124" stroke="#888"/><text x="362.85714285714283" y="138" font-size="10.5" fill="#444" text-anchor="middle" font-weight="400" font-family="Poppins,'Noto Sans JP',sans-serif">2016</text><line x1="465.7" y1="118" x2="465.7" y2="124" stroke="#888"/><text x="465.7142857142857" y="138" font-size="10.5" fill="#444" text-anchor="middle" font-weight="400" font-family="Poppins,'Noto Sans JP',sans-serif">2019</text><line x1="637.1" y1="118" x2="637.1" y2="124" stroke="#888"/><text x="637.1428571428571" y="138" font-size="10.5" fill="#444" text-anchor="middle" font-weight="400" font-family="Poppins,'Noto Sans JP',sans-serif">2024</text><line x1="705.7" y1="118" x2="705.7" y2="124" stroke="#888"/><text x="705.7142857142857" y="138" font-size="10.5" fill="#444" text-anchor="middle" font-weight="400" font-family="Poppins,'Noto Sans JP',sans-serif">2026</text><line x1="191.4" y1="64" x2="191.4" y2="48" stroke="#111"/><text x="191.42857142857142" y="42" font-size="11" fill="#111" text-anchor="middle" font-weight="700" font-family="'Noto Sans JP',sans-serif">東日本大震災：「市場の暴力性に打ちのめされた」</text><line x1="362.9" y1="146" x2="362.9" y2="154" stroke="#888"/><text x="362.85714285714283" y="166" font-size="10.5" fill="#444" text-anchor="middle" font-weight="400" font-family="'Noto Sans JP',sans-serif">電力小売の全面自由化</text></svg></div><figcaption>年はTheOrgと報道から。資源商社の社名は未確認</figcaption></div>
+<p><a class="more" href="#s-founders">Mainで詳しく →</a></p>
+</div>
+
+<div class="sec" id="t5b">
+  <div class="sec-label"><span class="num">06</span>Competitors</div>
+  <h2>誰と競うのか</h2>
+<p>相手は「お金だけで精算する先物取引所」。日本の電力先物は<b>独EEXが97%</b>を握り、2025年は149TWhと前の年の2倍になった。TOCOMは4.6TWhと小さいが5倍に伸びた。eSquareは<b>現物の受け渡しまで約束する相対取引</b>が中心で、取引所とは客の使い方が少し違う。eSquareの取引量を筆者が桁だけ試算すると約70TWhで、EEXの半分ほど。日々の市場JEPXは競合というより、<b>同じ画面から発注できるようにした</b>接続先。<a class="more" href="#s8">Mainで詳しく →</a></p>
+<div class="fig"><div class="fg-s" tabindex="0" aria-label="将来の電気の取引量"><svg viewBox="0 0 760 224" width="100%" role="img" aria-label="日本の将来の電気の取引量の比較" style="display:block;min-width:760px;max-width:760px"><text x="0" y="14" font-size="13" fill="#111" text-anchor="start" font-weight="700" font-family="'Noto Sans JP',sans-serif">将来の電気の取引量（TWh＝10億kWh）</text><text x="0" y="56" font-size="12.5" fill="#111" text-anchor="start" font-weight="700" font-family="'Noto Sans JP',sans-serif">EEX（独）の日本電力先物</text><text x="0" y="74" font-size="11" fill="#888" text-anchor="start" font-weight="400" font-family="'Noto Sans JP',sans-serif">2025年</text><rect x="230" y="42" width="427.1" height="30" rx="3" fill="#111"/><text x="665.1333333333333" y="63" font-size="12.5" fill="#111" text-anchor="start" font-weight="700" font-family="Poppins,'Noto Sans JP',sans-serif">149.0</text><text x="0" y="110" font-size="12.5" fill="#111" text-anchor="start" font-weight="700" font-family="'Noto Sans JP',sans-serif">eSquare（enechain）</text><text x="0" y="128" font-size="11" fill="#888" text-anchor="start" font-weight="400" font-family="'Noto Sans JP',sans-serif">直近12か月</text><rect x="230" y="96" width="200.7" height="30" rx="3" fill="#bbb" stroke="#111" stroke-dasharray="5,3"/><text x="438.66666666666663" y="117" font-size="12.5" fill="#111" text-anchor="start" font-weight="700" font-family="Poppins,'Noto Sans JP',sans-serif">約70（筆者の試算）</text><text x="0" y="164" font-size="12.5" fill="#111" text-anchor="start" font-weight="700" font-family="'Noto Sans JP',sans-serif">TOCOM（東京商品取引所）</text><text x="0" y="182" font-size="11" fill="#888" text-anchor="start" font-weight="400" font-family="'Noto Sans JP',sans-serif">2025年</text><rect x="230" y="150" width="13.1" height="30" rx="3" fill="#111"/><text x="251.12933333333334" y="171" font-size="12.5" fill="#111" text-anchor="start" font-weight="700" font-family="Poppins,'Noto Sans JP',sans-serif">4.6</text><text x="0" y="214" font-size="11" fill="#444" text-anchor="start" font-weight="400" font-family="'Noto Sans JP',sans-serif">eSquareは取引額1.2兆円（2026年4月までの12か月）を、累計1,160億kWh≒約2兆円の単価（約17円/kWh）で割った桁感。</text></svg></div><figcaption>EEX・TOCOMは各社の発表（2025年）。eSquareは筆者の試算で、期間も単位の数え方も揃っていない。桁の比較だけに使う</figcaption></div>
+</div>
+
+<div class="sec" id="t5">
+  <div class="sec-label"><span class="num">07</span>Why It Matters</div>
+  <h2>何が強いのか</h2>
+<div class="cards"><div class="cd"><div class="cd-t">① 中立の第三者として最初に入った</div><div class="cd-d">電力会社や商社が作る市場は、自分の売り買いがあるので信用されにくい。株主の出資は少数にとどめ、取引に口を出せない形にした</div></div><div class="cd"><div class="cd-t">② 大手電力の「公平な卸売り」の場になった</div><div class="cd-d">JERA・北海道電力などが、新電力にも同じ条件で売る卸売りをeSquareで実施。中国電力・九電みらいエナジーも卸売りの募集に使う。規制に応える道具になった</div></div><div class="cd"><div class="cd-t">③ 銀行を巻き込んだ</div><div class="cd-d">支払い保証の eClear に三菱UFJ銀行が49%、燃料ヘッジの eXstend に三井住友FGが50%を出資。信用を銀行から借りている</div></div><div class="cd"><div class="cd-t">④ 市場の周りを全部押さえにいく</div><div class="cd-d">リスク管理（eScan）、需給管理（eBalance）、データ、環境価値（JCEX）、燃料。取引の前後の業務に入るほど、乗り換えにくくなる</div></div></div><p><a class="more" href="#s3">Mainで詳しく →</a></p>
+</div>
+
+<div class="sec" id="t6">
+  <div class="sec-label"><span class="num">08</span>Risks</div>
+  <h2>何が怖いのか</h2>
+<div class="cards risk"><div class="cd"><div class="cd-t">① 先物取引所に客を取られる</div><div class="cd-d">EEXの取引量は1年で2倍、TOCOMは5倍。清算機関つきの先物で十分な会社が増えれば、相対の場の出番は減りうる</div></div><div class="cd"><div class="cd-t">② 売上と利益が見えない</div><div class="cd-d">公表されている決算は2021年6月期（純利益7,526万円）だけ。グループ会社のeXstend・eSquareは2026年3月期にそれぞれ約2.2億円の赤字</div></div><div class="cd"><div class="cd-t">③ 東に偏っている</div><div class="cd-d">本人の説明では、卸の取引規模は東日本が西日本の10倍ほど。西の大手電力が乗ってこないと伸びしろが限られる</div></div><div class="cd"><div class="cd-t">④ 止まれば社会問題</div><div class="cd-d">取引の記録は1,000分の1秒単位で監視当局に出す。システム停止や情報漏えいは、そのまま信用の問題になる</div></div></div><p><a class="more" href="#s9">Mainで詳しく →</a></p>
+</div>
+
+<div class="sec" id="t7">
+  <div class="sec-label"><span class="num">09</span>Funding</div>
+  <h2>資金調達（未上場）</h2>
+<div class="t-wrap"><table class="t"><thead><tr><th>Round</th><th>Date</th><th>Amount</th><th>Valuation</th><th>Investors</th></tr></thead><tbody><tr><td>Series A</td><td>2022-01</td><td>16億円</td><td>非公表</td><td>DCM Ventures、Minerva Growth Partners ほか</td></tr><tr><td>Series B</td><td>2024-04-26</td><td>60億円（株式50億＋銀行4行の借入）</td><td>非公表（株式分14%から試算すると約357億円）</td><td><b>DCM Ventures</b>（リード）、JERA、関西電力系K4 Ventures、中国電力、中部電力ミライズ、北海道電力、大阪ガス、東京ガス、住友商事、三菱商事、メガバンク系VC ほか計17社</td></tr><tr class=hl><td>Series B 追加</td><td>2026-01-26</td><td>50.5億円（株式＋借入、借り換えを含む）</td><td>INITIALの推定 411億円</td><td><b>Coreline Ventures</b>（リード）、DCM Ventures、Minerva Growth Partners、JPインベストメント、Soros Capital Management、みずほキャピタル、三菱UFJキャピタル</td></tr></tbody></table></div><p>リードの Coreline Ventures は、DCMから独立した人たちが2025年に作ったVC。創業者の1人の原健一郎氏は、DCMでSeries Aから enechain に投資してきた人物で、<b>同じ投資家が3回続けて賭けている</b>形になる。<a class="more" href="#s6">Mainで詳しく →</a></p>
+</div>
+
+<div class="sec" id="t8">
+  <div class="sec-label"><span class="num">10</span>Bottom Line (NFA)</div>
+  <h2>結論（筆者の読み、投資助言ではない）</h2>
+<div class="verdict"><p><b>日本の「電気の先の値段」を決める場を、民間で最初に押さえた会社。</b>大手電力・銀行・商社を株主や合弁相手に取り込み、規制側とも近い。取引額は2年で10倍超になった。</p><p>一方で、売上も料率も見えず、EEXやTOCOMの先物が急に伸びている。勝負どころは、相対の場から<b>「画面で自動に約定する取引所」へ移れるか</b>（eSquare Live）と、M&amp;Aを含めて周辺の業務をどこまで取り込めるか。見るべきは、eSquare Liveの取引量、西日本の大手電力の参加、次の調達か上場の動き。</p></div><div class="t-wrap"><table class="t"><thead><tr><th>Date</th><th>次のイベント</th></tr></thead><tbody><tr><td>2026年中</td><td>JEPXの取引システムの全面更改。eSquare Live for JEPX の利用がどこまで広がるか</td></tr><tr><td>2026-12〜</td><td>Shizen Connect と組んだ系統用蓄電池の運用支援（需給管理 eBalance ＋ 蓄電池の制御）</td></tr><tr><td>2027-04〜</td><td>北海道電力・中国電力・九電みらいエナジーなどの2027年度分の卸売りの受け渡し</td></tr><tr><td>時期未定</td><td>M&amp;A（2026年1月に「積極的に検討」と表明）、次の資金調達・上場</td></tr></tbody></table></div>
+</div>
+</div>
+
+<div class="pane" data-pane="main" hidden>
+<div class="toc"><div class="toc-lbl">Contents</div><ol><li><a href="#s1">Overview</a></li><li><a href="#s2">Industry: How Japan Trades Power</a></li><li><a href="#s3">Business Model</a></li><li><a href="#s-customers">Main Customers</a></li><li><a href="#s5">Growth &amp; Traction</a></li><li><a href="#s6">Funding &amp; Valuation</a></li><li><a href="#s-founders">Founders &amp; Team</a></li><li><a href="#s-org">Organization &amp; Technology</a></li><li><a href="#s8">Competitors</a></li><li><a href="#s-japan">Japan Connections</a></li><li><a href="#s-story">Founding Story</a></li><li><a href="#s9">Bull / Base / Bear</a></li><li><a href="#s11">Q&amp;A</a></li><li><a href="#s-vocab">Vocabulary</a></li></ol></div>
+
+<div class="sec" id="s1">
+  <div class="sec-label"><span class="num">01</span>Overview</div>
+  <h2>会社概要</h2>
+<div class="kv"><div class="kv-item"><div class="k">社名</div><div class="v">株式会社enechain（エネチェイン）</div></div><div class="kv-item"><div class="k">設立</div><div class="v">2019年7月30日</div></div><div class="kv-item"><div class="k">代表</div><div class="v">代表取締役社長 野澤 遼</div></div><div class="kv-item"><div class="k">本社</div><div class="v">東京都港区南青山（新青山東急ビル7F）</div></div><div class="kv-item"><div class="k">拠点</div><div class="v">東京、シンガポール（enechain Singapore）。2024年の資料ではロンドンも</div></div><div class="kv-item"><div class="k">Employees</div><div class="v">144名（2026-04-01）</div></div><div class="kv-item"><div class="k">Capital</div><div class="v">58億〜89億円（資料により差。下の注）</div></div><div class="kv-item"><div class="k">ミッション</div><div class="v">Building Energy Markets, Coloring Our Society</div></div><div class="kv-item"><div class="k">グループ</div><div class="v">eClear（51%）、eXstend（50%）、eSquare、enechain Singapore</div></div></div>
+<p>電力を中心に、燃料や環境価値まで「エネルギーの価値を交換する市場」を運営する。会社は自らを「エネルギーヘッジや環境価値の取引を行う日本最大のエネルギーマーケット」と説明している（金融庁の検討会資料、2025年1月）。</p>
+<p class="note">資本金は、2024年9月の資料で65.2億円（準備金を含む）、2026年4月の会社資料で89億円、2026年7月のプレスリリースで58億円、2026年1月の報道では「約100億円」と、準備金を含むかどうかで数字が揃わない。従業員も、2024年9月は181名（海外拠点・インターン・業務委託を含む）、2026年4月は144名と定義が違う。</p>
+<p class="note">同じ住所に「株式会社eSquare」という会社があり、enechainのCPOが代表を兼ねる。マーケットプレイスと同じ名前だが、役割を説明した公式の発表は見つからなかった。2024年11月には、野澤氏が代表だった株式会社Taurus Global Marketsを吸収合併している（官報）。</p>
+</div>
+
+<div class="sec" id="s2">
+  <div class="sec-label"><span class="num">02</span>Industry: How Japan Trades Power</div>
+  <h2>業界の前提：日本の電気は、どこで値段が決まるのか</h2>
+<dl class="gl"><div><dt>JEPX</dt><dd>日本卸電力取引所。翌日と当日の電気を30分ごとに売り買いする市場</dd></div><div><dt>相対取引</dt><dd>取引所を通さず、2社が直接条件を決める取引。OTC（店頭取引）とも呼ぶ</dd></div><div><dt>先物</dt><dd>将来の値段を今決め、差額のお金だけで精算する取引所の取引</dd></div></dl>
+<h3>自由化の流れ</h3>
+<div class="t-wrap"><table class="t"><thead><tr><th>年</th><th>出来事</th><th>意味</th></tr></thead><tbody><tr><td>2005</td><td>JEPXで取引開始</td><td>電力会社どうしが余った電気を売り買いする場ができた</td></tr><tr><td>2016-04</td><td>電力小売の全面自由化</td><td>家庭向けも含め誰でも電気を売れるように。新電力が一気に増えた</td></tr><tr><td>2019-09</td><td>TOCOMが電力先物を試験上場（2022-04に本上場）</td><td>国内に初めて電力の先物ができた</td></tr><tr><td>2020-04</td><td>送配電部門の法的分離（発送電分離）</td><td>大手電力の送電網が別会社に。発電と小売の競争が本格化</td></tr><tr><td>2020-05</td><td>独EEXが日本の電力先物を開始</td><td>海外の取引所が日本の電力を扱い始めた</td></tr><tr><td>2020-12〜2021-01</td><td>JEPXの価格高騰</td><td>寒波とLNG不足で、30分の値段が最高251円/kWh、1日平均で約155円/kWh</td></tr><tr><td>2022〜</td><td>燃料価格の高騰</td><td>新電力の撤退が相次ぎ、ヘッジの必要性が知られるようになった</td></tr></tbody></table></div>
+<h3>3つの場の役割</h3>
+<div class="fig"><div class="fg-s" tabindex="0" aria-label="電気の値段が決まる3つの場"><svg viewBox="0 0 760 306" width="100%" role="img" aria-label="電気の値段が決まる3つの場（先物・相対・スポット）" style="display:block;min-width:760px;max-width:760px"><defs><marker id="arm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#888"/></marker></defs><text x="0" y="14" font-size="13" fill="#111" text-anchor="start" font-weight="700" font-family="'Noto Sans JP',sans-serif">電気を「いつの分」売り買いするかで、場所が分かれる</text><text x="0" y="66" font-size="14" fill="#111" text-anchor="start" font-weight="700" font-family="'Noto Sans JP',sans-serif">先物</text><text x="0" y="86" font-size="11" fill="#888" text-anchor="start" font-weight="400" font-family="Poppins,'Noto Sans JP',sans-serif">取引所</text><rect x="170" y="40" width="430" height="62" rx="8" fill="#f0f0f0" stroke="#111" stroke-width="1"/><text x="184" y="66" font-size="12.5" fill="#111" text-anchor="start" font-weight="700" font-family="'Noto Sans JP',sans-serif">TOCOM・EEX：お金だけで精算（差金決済）。清算機関が相手を保証</text><text x="184" y="87" font-size="11.5" fill="#444" text-anchor="start" font-weight="400" font-family="'Noto Sans JP',sans-serif">年・四半期・月の商品が中心</text><text x="0" y="144" font-size="14" fill="#111" text-anchor="start" font-weight="700" font-family="'Noto Sans JP',sans-serif">相対・先渡</text><text x="0" y="164" font-size="11" fill="#888" text-anchor="start" font-weight="400" font-family="Poppins,'Noto Sans JP',sans-serif">OTC</text><rect x="170" y="118" width="470" height="62" rx="8" fill="#111" stroke="#111" stroke-width="1"/><text x="184" y="144" font-size="12.5" fill="#fff" text-anchor="start" font-weight="700" font-family="'Noto Sans JP',sans-serif">電話・ブローカー → いまは eSquare Live（enechain）が最大の場</text><text x="184" y="165" font-size="11.5" fill="#fff" text-anchor="start" font-weight="400" font-family="'Noto Sans JP',sans-serif">現物の受け渡しまで約束。年物・月物・週物など</text><text x="0" y="222" font-size="14" fill="#111" text-anchor="start" font-weight="700" font-family="'Noto Sans JP',sans-serif">スポット</text><text x="0" y="242" font-size="11" fill="#888" text-anchor="start" font-weight="400" font-family="Poppins,'Noto Sans JP',sans-serif">JEPX</text><rect x="520" y="196" width="220" height="62" rx="8" fill="#e8e8e8" stroke="#111" stroke-width="1"/><text x="534" y="222" font-size="12.5" fill="#111" text-anchor="start" font-weight="700" font-family="'Noto Sans JP',sans-serif">前日・当日の30分ごと</text><text x="534" y="243" font-size="11.5" fill="#444" text-anchor="start" font-weight="400" font-family="'Noto Sans JP',sans-serif">価格が乱高下</text><line x1="170" y1="282" x2="740" y2="282" stroke="#888" stroke-width="1.5" marker-end="url(#arm)"/><text x="170" y="300" font-size="11" fill="#444" text-anchor="start" font-weight="400" font-family="'Noto Sans JP',sans-serif">数年先の分</text><text x="740" y="300" font-size="11" fill="#444" text-anchor="end" font-weight="400" font-family="'Noto Sans JP',sans-serif">今日・明日の分</text></svg></div><figcaption>横軸は「いつの分の電気か」。JEPXは前日・当日、先物は翌月〜数年先、相対は翌週〜数年先をカバーする（筆者の整理）</figcaption></div>
+<p>JEPXの取引量は、小売の販売電力量の約3分の1（2024年度33.5%、2025年4〜6月36.4%）。残りは大手電力の自社グループ内や、相対の契約で動いている。<b>「今日・明日の電気」は取引所で値段が付くが、「来年の電気」の値段は長く外から見えなかった</b>。ここを埋めるのが先物取引所と、enechainのような相対の市場。</p>
+<div class="t-wrap"><table class="t"><thead><tr><th></th><th>JEPX（スポット）</th><th>先物（TOCOM・EEX）</th><th>相対（eSquare など）</th></tr></thead><tbody><tr><td>いつの電気</td><td>翌日・当日</td><td>翌月〜数年先</td><td>翌週〜数年先</td></tr><tr><td>受け渡し</td><td>電気そのもの</td><td>お金だけ（差金決済）</td><td>電気そのもの（スワップもある）</td></tr><tr><td>相手の保証</td><td>取引所</td><td>清算機関（JSCC・ECC）</td><td>当事者どうし。enechainはeClearで保証を用意</td></tr><tr><td>参加の手間</td><td>会員になる</td><td>証券会社などを通す。証拠金が要る</td><td>相手ごとに与信審査と契約</td></tr><tr><td>強み</td><td>量が多く値段が公正</td><td>相手が潰れても困らない</td><td>細かい条件（期間・エリア・時間帯）を合わせられる</td></tr></tbody></table></div>
+<h3>値段はビットコインより荒い</h3>
+<p>会社資料によると、2020年1月〜2024年3月の電力スポット価格の年率の変動の大きさ（ボラティリティ）は<b>420%</b>。同じ期間のビットコインは69%で、約6倍荒い。燃料の大半を輸入に頼り、送電網が東西で細くつながる日本では、天候と燃料で値段が一気に動く。</p>
+<div class="callout"><strong>相対取引の困りごと：</strong>電話やブローカーで相手を探し、1社ずつ与信を見て契約する。値段は公開されない。大手電力や商社が自分で市場を作ろうとしたこともあるが、自分の売り買いがあるため中立と見られず、うまくいかなかった（野澤氏、Forbes JAPAN）。</div>
+</div>
+
+<div class="sec" id="s3">
+  <div class="sec-label"><span class="num">03</span>Business Model</div>
+  <h2>事業モデル：市場を真ん中に置き、周りの業務を足していく</h2>
+<div class="fig"><div class="fg-s" tabindex="0" aria-label="enechainの事業の地図"><svg viewBox="0 0 760 320" width="100%" role="img" aria-label="enechainの事業の地図" style="display:block;min-width:760px;max-width:760px"><defs><marker id="pmm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#888"/></marker></defs><text x="0" y="14" font-size="13" fill="#111" text-anchor="start" font-weight="700" font-family="'Noto Sans JP',sans-serif">真ん中の市場に、周りの機能を足していく</text><rect x="20" y="30" width="210" height="52" rx="8" fill="#f0f0f0" stroke="#bbb"/><text x="125" y="52" font-size="12.5" fill="#111" text-anchor="middle" font-weight="700" font-family="'Noto Sans JP',sans-serif">発電する会社</text><text x="125" y="71" font-size="10.5" fill="#444" text-anchor="middle" font-weight="400" font-family="'Noto Sans JP',sans-serif">旧一般電気事業者・JERAなど</text><line x1="125" y1="84" x2="330" y2="128" stroke="#888" stroke-width="1.4" marker-end="url(#pmm)"/><rect x="275" y="30" width="210" height="52" rx="8" fill="#f0f0f0" stroke="#bbb"/><text x="380" y="52" font-size="12.5" fill="#111" text-anchor="middle" font-weight="700" font-family="'Noto Sans JP',sans-serif">トレーダー・商社</text><text x="380" y="71" font-size="10.5" fill="#444" text-anchor="middle" font-weight="400" font-family="'Noto Sans JP',sans-serif">国内外</text><line x1="380" y1="84" x2="380" y2="128" stroke="#888" stroke-width="1.4" marker-end="url(#pmm)"/><rect x="530" y="30" width="210" height="52" rx="8" fill="#f0f0f0" stroke="#bbb"/><text x="635" y="52" font-size="12.5" fill="#111" text-anchor="middle" font-weight="700" font-family="'Noto Sans JP',sans-serif">電気を売る会社</text><text x="635" y="71" font-size="10.5" fill="#444" text-anchor="middle" font-weight="400" font-family="'Noto Sans JP',sans-serif">新電力・小売電気事業者</text><line x1="635" y1="84" x2="430" y2="128" stroke="#888" stroke-width="1.4" marker-end="url(#pmm)"/><rect x="230" y="132" width="300" height="70" rx="10" fill="#111"/><text x="380" y="160" font-size="17" fill="#fff" text-anchor="middle" font-weight="800" font-family="Poppins,'Noto Sans JP',sans-serif">eSquare Live</text><text x="380" y="184" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="400" font-family="'Noto Sans JP',sans-serif">注文を出すと自動で約定する電気の市場</text><rect x="580" y="140" width="160" height="54" rx="8" fill="#fff" stroke="#111" stroke-dasharray="4,3"/><text x="660" y="162" font-size="12" fill="#111" text-anchor="middle" font-weight="700" font-family="'Noto Sans JP',sans-serif">JEPX（スポット）</text><text x="660" y="181" font-size="10.5" fill="#444" text-anchor="middle" font-weight="400" font-family="'Noto Sans JP',sans-serif">for JEPX で同じ画面から発注</text><line x1="532" y1="167" x2="578" y2="167" stroke="#888" stroke-width="1.4" marker-end="url(#pmm)"/><rect x="20" y="240" width="165" height="74" rx="8" fill="#fff" stroke="#111"/><text x="102" y="262" font-size="13" fill="#111" text-anchor="middle" font-weight="800" font-family="Poppins,'Noto Sans JP',sans-serif">eClear</text><text x="102" y="282" font-size="11" fill="#111" text-anchor="middle" font-weight="400" font-family="'Noto Sans JP',sans-serif">取引の相手を保証</text><text x="102" y="301" font-size="10.5" fill="#888" text-anchor="middle" font-weight="400" font-family="'Noto Sans JP',sans-serif">三菱UFJ銀行が49%</text><line x1="102" y1="238" x2="260" y2="206" stroke="#888" stroke-width="1.2" marker-end="url(#pmm)"/><rect x="205" y="240" width="165" height="74" rx="8" fill="#fff" stroke="#111"/><text x="287" y="262" font-size="13" fill="#111" text-anchor="middle" font-weight="800" font-family="Poppins,'Noto Sans JP',sans-serif">eXstend</text><text x="287" y="282" font-size="11" fill="#111" text-anchor="middle" font-weight="400" font-family="'Noto Sans JP',sans-serif">燃料価格のヘッジ</text><text x="287" y="301" font-size="10.5" fill="#888" text-anchor="middle" font-weight="400" font-family="'Noto Sans JP',sans-serif">SMBCグループと50%ずつ</text><line x1="287" y1="238" x2="287" y2="206" stroke="#888" stroke-width="1.2" marker-end="url(#pmm)"/><rect x="390" y="240" width="165" height="74" rx="8" fill="#fff" stroke="#111"/><text x="472" y="262" font-size="13" fill="#111" text-anchor="middle" font-weight="800" font-family="Poppins,'Noto Sans JP',sans-serif">JCEX</text><text x="472" y="282" font-size="11" fill="#111" text-anchor="middle" font-weight="400" font-family="'Noto Sans JP',sans-serif">環境価値の市場</text><text x="472" y="301" font-size="10.5" fill="#888" text-anchor="middle" font-weight="400" font-family="'Noto Sans JP',sans-serif">J-クレジット・非化石証書</text><line x1="472" y1="238" x2="472" y2="206" stroke="#888" stroke-width="1.2" marker-end="url(#pmm)"/><rect x="575" y="240" width="165" height="74" rx="8" fill="#fff" stroke="#111"/><text x="657" y="262" font-size="13" fill="#111" text-anchor="middle" font-weight="800" font-family="Poppins,'Noto Sans JP',sans-serif">SaaS・データ</text><text x="657" y="282" font-size="11" fill="#111" text-anchor="middle" font-weight="400" font-family="'Noto Sans JP',sans-serif">eScan・eBalance</text><text x="657" y="301" font-size="10.5" fill="#888" text-anchor="middle" font-weight="400" font-family="'Noto Sans JP',sans-serif">eCompass</text><line x1="657" y1="238" x2="500" y2="206" stroke="#888" stroke-width="1.2" marker-end="url(#pmm)"/></svg></div><figcaption>真ん中の市場に、取引の前（データ・リスク管理）と後（保証・需給管理）、隣の商品（燃料・環境価値）を足していく形</figcaption></div>
+<h3>商品の一覧</h3>
+<div class="t-wrap"><table class="t"><thead><tr><th>商品</th><th>何をするか</th><th>始まり</th><th>お金のもらい方</th></tr></thead><tbody><tr><td><b>eSquare</b></td><td>電力の現物から先物まで、オンラインで注文を出し合う市場。モバイルアプリもある</td><td>2021</td><td>取引の手数料とみられる（料率は非公表）</td></tr><tr><td><b>eSquare Live</b></td><td>eSquareの進化版。条件が合えば<b>即時に自動で約定</b>する。国内初とうたう</td><td>2024-10</td><td>同上</td></tr><tr><td><b>eSquare Live for JEPX</b></td><td>JEPXのスポット・時間前市場に同じ画面から発注。APIも予定</td><td>2025-08 発表</td><td>非公表</td></tr><tr><td><b>eClear</b></td><td>取引の相手が払えなくなった時の保証（カウンターパーティリスクの低減）。電力先物へのアクセスも提供</td><td>2020-02 設立</td><td>非公表</td></tr><tr><td><b>eXstend</b></td><td>電力会社が燃料（LNG・石炭など）の値段の変動をヘッジできるよう、取引相手とつなぐ。自分ではポジションを持たない</td><td>2024-11 設立</td><td>非公表</td></tr><tr><td><b>JCEX</b></td><td>J-クレジット・非化石証書・グリーン電力証書、海外のボランタリークレジット・I-RECの市場。米Xpansivと連携</td><td>2023-04</td><td>非公表</td></tr><tr><td><b>eScan</b></td><td>発電・小売会社の電力の持ち高のリスクを測るソフト（ETRM）。会社は国内シェア1位とうたう</td><td>—</td><td>SaaS</td></tr><tr><td><b>eBalance</b></td><td>電気の需要と供給の計画づくり（需給管理）をまとめたSaaS</td><td>—</td><td>SaaS</td></tr><tr><td><b>eCompass</b></td><td>JEPX価格、燃料・為替の先渡し、連系線の空き、欧州のLNG在庫などのデータ</td><td>2021</td><td>有料契約50社超（2024年）</td></tr></tbody></table></div>
+<h3>なぜ「中立」がそこまで大事なのか</h3>
+<p>市場は、売り手と買い手の両方が「この場は公平だ」と思わないと育たない。電力会社や商社が運営すると、自分の売り買いに有利にしているのではと疑われる。enechainは<b>株主の出資を少数にとどめ</b>、「株主が当社の卸電力取引に影響を及ぼすことがないようマイノリティー出資となっています」（野澤氏、日経クロステック）と説明する。株主への情報の遮断も経済産業省と調整した。</p>
+<p>大手電力が新電力にも自社グループと同じ条件で売る「<b>内外無差別な卸売り</b>」でも、enechainが使われている。匿名の板で売る「マーケット方式」に加え、主催者と応札者の情報を遮断する「入札方式」も用意し、JERA・北海道電力・九電みらいエナジーなどが利用した。規制に応えるための道具になったことで、大手電力が使う理由ができた。</p>
+<h3>取引をどう成立させるか</h3>
+<div class="ind-list"><div class="ind-item"><div class="ind-num">1</div><div><div class="ind-title">注文を常に並べる</div><div class="ind-desc">常に100を超える売り・買いの注文が出ている（2025年1月の会社資料）。値段が見えること自体が、相対取引にはなかった価値</div></div></div><div class="ind-item"><div class="ind-num">2</div><div><div class="ind-title">名前を伏せて約定</div><div class="ind-desc">誰が売っているかは約定まで分からない。大手電力が値段を晒さずに売れる</div></div></div><div class="ind-item"><div class="ind-num">3</div><div><div class="ind-title">払えなくなる不安を消す</div><div class="ind-desc">eClearが間に入り、損害保険ジャパンが設計した保険などで支払いを保証。1社ずつ与信を見る手間を減らす</div></div></div><div class="ind-item"><div class="ind-num">4</div><div><div class="ind-title">記録を監視当局に出す</div><div class="ind-desc">取引の記録を1,000分の1秒単位で取り、電力・ガス取引監視等委員会に提出する。「ログが取れていないといった事態は許されない」（野澤氏）</div></div></div></div>
+<h3>売上の大きさ（筆者の試算）</h3>
+<p>料率は非公表なので、仮の料率で桁だけつかむ。年間の取引額を1.2兆円とする。</p>
+<div class="t-wrap"><table class="t"><thead><tr><th>仮の料率（取引額に対して）</th><th>年間の手数料</th></tr></thead><tbody><tr><td>0.02%</td><td>約2.4億円</td></tr><tr class=hl><td>0.05%</td><td>約6億円</td></tr><tr><td>0.1%</td><td>約12億円</td></tr></tbody></table></div>
+<p class="note">料率は筆者の仮定で、実際の売上ではない。SaaS・データ・合弁会社の収入は含まない。</p>
+<div class="callout"><strong>読み方：</strong>取引の手数料だけなら、144名の会社を支えるには取引額をもう一段増やす必要がある。だから会社は、取引の前（データ・リスク管理）と後（保証・需給管理）にソフトを足し、燃料や環境価値にも市場を広げている。目標に掲げる「100倍」の市場は、電力だけでなくエネルギー全体を指している。</div>
+</div>
+
+<div class="sec" id="s-customers">
+  <div class="sec-label"><span class="num">04</span>Main Customers</div>
+  <h2>主要顧客（公表分）</h2>
+<p>使っているのは<b>発電事業者・小売電気事業者・トレーダー</b>。利用頻度は年に数回から毎日までさまざま（日経クロステック、2024年）。参加は約250社（2024年）から約300社（2025年1月以降）に増えた。</p>
+<div class="t-wrap"><table class="t"><thead><tr><th>種類</th><th>相手</th><th>中身</th><th>時期</th></tr></thead><tbody><tr><td>卸売り</td><td><b>北海道電力</b></td><td>サービス開始から約半年で最初に関心を示した大手電力。2027年度以降の分の卸売りをenechainの場で募集</td><td>2026-10 発表</td></tr><tr><td>卸売り</td><td><b>JERA</b></td><td>内外無差別な卸売り（2023年度の年間物）の場に</td><td>2023</td></tr><tr><td>卸売り</td><td><b>中国電力</b></td><td>2027年度の商品の卸売りをenechainの場で募集</td><td>2026-11 発表</td></tr><tr><td>卸売り</td><td><b>九電みらいエナジー</b></td><td>2027年度以降の再エネ電気の追加の卸売りをenechainの場で</td><td>2026-11 発表</td></tr><tr><td>保証</td><td>enechainの顧客約70社</td><td>eClearの保険つきの保証の対象（経済産業省の資料、2023年）</td><td>2023</td></tr><tr><td>データ</td><td>業界の50社超</td><td>eCompassの有料契約</td><td>2024</td></tr><tr><td>提携</td><td><b>Shizen Connect</b></td><td>系統用蓄電池の運用支援を共同で。需給管理eBalanceと蓄電池の制御をセットに</td><td>2026-12</td></tr></tbody></table></div>
+<p><b>集中リスク：</b>顧客別の取引額は非公表で判断できない。ただ、売り手の多くが大手電力で、その1社が卸売りの方式を変えるだけで場の厚みが変わる構造ではある（推測）。野澤氏は「卸電力取引の規模では、東日本の方が西日本より10倍くらい大きい」と話しており、地域の偏りもある。</p>
+</div>
+
+<div class="sec" id="s5">
+  <div class="sec-label"><span class="num">05</span>Growth &amp; Traction</div>
+  <h2>伸び方と、数字の読み方</h2>
+<div class="fig"><div class="fg-s" tabindex="0" aria-label="取引額の伸び"><svg viewBox="0 0 760 250" width="100%" role="img" aria-label="enechainの取引額の伸び" style="display:block;min-width:760px;max-width:760px"><text x="0" y="14" font-size="13" fill="#111" text-anchor="start" font-weight="700" font-family="'Noto Sans JP',sans-serif">取引額（GTV）の伸び</text><text x="0" y="40" font-size="11.5" fill="#444" text-anchor="start" font-weight="700" font-family="'Noto Sans JP',sans-serif">年間の取引額（兆円）</text><rect x="20" y="200.3" width="56" height="9.7" rx="2" fill="#111"/><text x="48" y="193.30769230769232" font-size="12" fill="#111" text-anchor="middle" font-weight="700" font-family="Poppins,'Noto Sans JP',sans-serif">0.09</text><text x="48" y="227" font-size="10.5" fill="#444" text-anchor="middle" font-weight="400" font-family="'Noto Sans JP',sans-serif">Series A時</text><text x="48" y="242" font-size="10" fill="#888" text-anchor="middle" font-weight="400" font-family="Poppins,'Noto Sans JP',sans-serif">2022頃</text><rect x="130" y="102.3" width="56" height="107.7" rx="2" fill="#111"/><text x="158" y="95.30769230769232" font-size="12" fill="#111" text-anchor="middle" font-weight="700" font-family="Poppins,'Noto Sans JP',sans-serif">1.0</text><text x="158" y="227" font-size="10.5" fill="#444" text-anchor="middle" font-weight="400" font-family="'Noto Sans JP',sans-serif">Series B時</text><text x="158" y="242" font-size="10" fill="#888" text-anchor="middle" font-weight="400" font-family="Poppins,'Noto Sans JP',sans-serif">2024春</text><rect x="240" y="80.8" width="56" height="129.2" rx="2" fill="#111"/><text x="268" y="73.76923076923077" font-size="12" fill="#111" text-anchor="middle" font-weight="700" font-family="Poppins,'Noto Sans JP',sans-serif">1.2</text><text x="268" y="227" font-size="10.5" fill="#444" text-anchor="middle" font-weight="400" font-family="'Noto Sans JP',sans-serif">直近12か月</text><text x="268" y="242" font-size="10" fill="#888" text-anchor="middle" font-weight="400" font-family="Poppins,'Noto Sans JP',sans-serif">〜2026-04</text><line x1="380" y1="34" x2="380" y2="244" stroke="#e8e8e8"/><text x="400" y="40" font-size="11.5" fill="#444" text-anchor="start" font-weight="700" font-family="'Noto Sans JP',sans-serif">累計の取引額（兆円）</text><rect x="420" y="132.2" width="56" height="77.8" rx="2" fill="#888"/><text x="448" y="125.22222222222223" font-size="12" fill="#111" text-anchor="middle" font-weight="700" font-family="Poppins,'Noto Sans JP',sans-serif">約2</text><text x="448" y="227" font-size="10.5" fill="#444" text-anchor="middle" font-weight="400" font-family="Poppins,'Noto Sans JP',sans-serif">2024-10</text><rect x="530" y="93.3" width="56" height="116.7" rx="2" fill="#888"/><text x="558" y="86.33333333333334" font-size="12" fill="#111" text-anchor="middle" font-weight="700" font-family="Poppins,'Noto Sans JP',sans-serif">3超</text><text x="558" y="227" font-size="10.5" fill="#444" text-anchor="middle" font-weight="400" font-family="Poppins,'Noto Sans JP',sans-serif">2026-01</text><rect x="640" y="77.8" width="56" height="132.2" rx="2" fill="#888"/><text x="668" y="70.77777777777777" font-size="12" fill="#111" text-anchor="middle" font-weight="700" font-family="Poppins,'Noto Sans JP',sans-serif">3.4</text><text x="668" y="227" font-size="10.5" fill="#444" text-anchor="middle" font-weight="400" font-family="Poppins,'Noto Sans JP',sans-serif">2026-04</text></svg></div><figcaption>年間：Series A時の約900億円はDCM原氏の発言（同社note）、1兆円は2024年春、1.2兆円は2026年4月の会社資料。累計：各時点の会社発表</figcaption></div>
+<div class="t-wrap"><table class="t"><thead><tr><th>時点</th><th>数字</th><th>出典</th></tr></thead><tbody><tr><td>Series A（2022年頃）</td><td>年間の取引額 約900億円</td><td>DCM原氏（同社note）</td></tr><tr><td>2023年</td><td>年間の取引額が1兆円を超える。参加約250社</td><td>Forbes JAPAN</td></tr><tr><td>2024-09</td><td>累計1,160億kWh、顧客250社、内製エンジニア80名</td><td>金融庁 検討会資料</td></tr><tr><td>2024-10</td><td>累計で2兆円に迫る</td><td>eSquare Live 開設の発表</td></tr><tr><td>2025-01</td><td>累計約2兆円、参加約300社。JCEXは累計100万t-CO2弱</td><td>金融庁 検討会資料</td></tr><tr><td>2026-01</td><td>累計3兆円超。eSquare Liveの画面取引は前年の25倍超</td><td>シリーズB追加の発表</td></tr><tr class=hl><td>2026-04</td><td>累計3.4兆円、直近12か月1.2兆円、約300社</td><td>会社紹介資料</td></tr></tbody></table></div>
+<h3>読む時の注意</h3>
+<div class="cards risk"><div class="cd"><div class="cd-t">① 取引額は売上ではない</div><div class="cd-d">取引された電気の代金の合計（GTV）。enechainの手元に残るのは手数料の部分だけ</div></div><div class="cd"><div class="cd-t">② 年間の伸びは鈍っている</div><div class="cd-d">2022→2024年は10倍超だが、2024年春の年1兆円から2026年4月までの12か月は1.2兆円。電気の値段そのものの上下にも左右される</div></div><div class="cd"><div class="cd-t">③ 画面取引の25倍は土台が小さい</div><div class="cd-d">eSquare Liveは2024年10月に始まったばかりで、前年の比較対象が小さい</div></div></div>
+</div>
+
+<div class="sec" id="s6">
+  <div class="sec-label"><span class="num">06</span>Funding &amp; Valuation</div>
+  <h2>資金調達・評価額と株主</h2>
+<div class="fig"><div class="fg-s" tabindex="0" aria-label="資金調達の推移"><svg viewBox="0 0 760 292" width="100%" role="img" aria-label="enechainの資金調達の推移" style="display:block;min-width:760px;max-width:760px"><text x="0" y="14" font-size="13" fill="#111" text-anchor="start" font-weight="700" font-family="'Noto Sans JP',sans-serif">資金調達（億円・借入を含む）</text><rect x="30" y="153.9" width="70" height="36.1" rx="2" fill="#111"/><text x="65" y="145.8709677419355" font-size="14" fill="#111" text-anchor="middle" font-weight="800" font-family="Poppins,'Noto Sans JP',sans-serif">16</text><text x="65" y="208" font-size="11.5" fill="#111" text-anchor="middle" font-weight="700" font-family="Poppins,'Noto Sans JP',sans-serif">Series A</text><text x="65" y="224" font-size="10.5" fill="#888" text-anchor="middle" font-weight="400" font-family="Poppins,'Noto Sans JP',sans-serif">2022-01</text><text x="65" y="242" font-size="11" fill="#444" text-anchor="middle" font-weight="400" font-family="'Noto Sans JP',sans-serif">DCM ほか</text><rect x="270" y="54.5" width="70" height="135.5" rx="2" fill="#111"/><text x="305" y="46.51612903225805" font-size="14" fill="#111" text-anchor="middle" font-weight="800" font-family="Poppins,'Noto Sans JP',sans-serif">60</text><text x="305" y="208" font-size="11.5" fill="#111" text-anchor="middle" font-weight="700" font-family="Poppins,'Noto Sans JP',sans-serif">Series B</text><text x="305" y="224" font-size="10.5" fill="#888" text-anchor="middle" font-weight="400" font-family="Poppins,'Noto Sans JP',sans-serif">2024-04</text><text x="305" y="242" font-size="11" fill="#444" text-anchor="middle" font-weight="400" font-family="'Noto Sans JP',sans-serif">DCMリード。電力・ガス・商社など17社</text><rect x="510" y="76.0" width="70" height="114.0" rx="2" fill="#111"/><text x="545" y="67.96774193548386" font-size="14" fill="#111" text-anchor="middle" font-weight="800" font-family="Poppins,'Noto Sans JP',sans-serif">50.5</text><text x="545" y="208" font-size="11.5" fill="#111" text-anchor="middle" font-weight="700" font-family="Poppins,'Noto Sans JP',sans-serif">Series B 追加</text><text x="545" y="224" font-size="10.5" fill="#888" text-anchor="middle" font-weight="400" font-family="Poppins,'Noto Sans JP',sans-serif">2026-01</text><text x="545" y="242" font-size="11" fill="#444" text-anchor="middle" font-weight="400" font-family="'Noto Sans JP',sans-serif">Coreline Venturesリード</text><text x="0" y="284" font-size="11" fill="#444" text-anchor="start" font-weight="400" font-family="'Noto Sans JP',sans-serif">累計 約126.5億円（会社資料の3回分の合計）。このほか合弁会社 eClear・eXstend が銀行側から出資・支援を受けている。</text></svg></div><figcaption>金額は会社資料（Series A 16億円）と各社発表。INITIALはSeries Aを借入込みで約20億円としている</figcaption></div>
+<h3>評価額の手がかり</h3>
+<div class="t-wrap"><table class="t"><thead><tr><th>時点</th><th>Valuation</th><th>根拠</th></tr></thead><tbody><tr><td>2024-04</td><td>約357億円（Post-money）</td><td>筆者の試算。Series Bの株式50億円で投資家の持ち分が計14%（日経クロステック）→ 50 ÷ 0.14</td></tr><tr class=hl><td>2026-01</td><td>411億円</td><td>INITIALの推定（潜在株式を含む、2026-01-22時点）</td></tr></tbody></table></div>
+<p>同じ物差しで見ると、2年弱で評価額は1.15倍ほどしか上がっていない。取引額が年1兆円から1.2兆円への伸びにとどまったことと整合する。ただしどちらも推定で、公式の評価額は出ていない。</p>
+<h3>株主の顔ぶれ</h3>
+<div class="t-wrap"><table class="t"><thead><tr><th>系統</th><th>株主</th><th>事業への効き方</th></tr></thead><tbody><tr><td>VC</td><td><b>DCM Ventures</b>・Coreline Ventures・Minerva Growth Partners・Soros Capital Management・JPインベストメント</td><td>DCMはSeries AとBのリード。海外の投資家は、米ICEや欧EEXのような先例を知っているので反応がよいという（原氏）</td></tr><tr><td>大手電力</td><td>JERA、K4 Ventures（関西電力）、中国電力、中部電力ミライズ、北海道電力</td><td>売り手そのもの。ただし少数出資で取引には口を出せない</td></tr><tr><td>ガス・商社</td><td>大阪ガス、東京ガス、住友商事、三菱商事</td><td>電力・燃料のトレーダーとして参加する側</td></tr><tr><td>金融</td><td>SMBCベンチャーキャピタル、みずほキャピタル、三井住友信託銀行、三菱UFJキャピタル</td><td>借入と合弁（eClear・eXstend）につながる</td></tr></tbody></table></div>
+<h3>合弁会社で銀行の信用を借りる</h3>
+<div class="t-wrap"><table class="t"><thead><tr><th>会社</th><th>相手</th><th>持ち分</th><th>何のため</th></tr></thead><tbody><tr><td><b>eClear</b></td><td>三菱UFJ銀行</td><td>enechain 51%／銀行 49%（2024-08発表、銀行の持分法適用会社）</td><td>支払い保証の取引を広げる。銀行は同じ時期にTOCOMの電力先物の取引・清算の受託にも参入</td></tr><tr><td><b>eXstend</b></td><td>三井住友フィナンシャルグループ</td><td>50%／50%、資本金10億円（2024-11発表）</td><td>燃料の国際市場での取引の手間と必要な資金の壁を下げる</td></tr></tbody></table></div>
+<div class="callout"><strong>M&amp;Aも視野に：</strong>「強固な財務基盤を得たことで、今後はM&amp;Aを含む大胆な打ち手も積極的に検討し、非連続な成長を実現していきます」（野澤氏、2026年1月）。使い道には、eSquare Liveの強化、AIの組み込みとAIラボの設立、セキュリティ、隣の領域の買収が並ぶ。</div>
+<p class="note">グループ会社の官報決算：eXstend（2026年3月期）純損失2.25億円・総資産26.9億円、eSquare（同）純損失2.19億円・総資産2.6億円。enechain本体で公表されているのは2021年6月期の純利益7,526万円・総資産3.2億円だけ。</p>
+</div>
+
+<div class="sec" id="s-founders">
+  <div class="sec-label"><span class="num">07</span>Founders &amp; Team</div>
+  <h2>創業者のバックグラウンド</h2>
+<div class="person"><div class="p-head"><span class="p-name">野澤 遼</span><span class="p-role">Founder / CEO</span></div><div class="p-line">東京大学 経済学部卒／University of Pennsylvania, The Wharton School MBA</div></div>
+<div class="fig"><div class="fg-s" tabindex="0" aria-label="野澤遼氏の歩み"><svg viewBox="0 0 760 176" width="100%" role="img" aria-label="野澤遼氏の経歴" style="display:block;min-width:760px;max-width:760px"><text x="0" y="14" font-size="13" fill="#111" text-anchor="start" font-weight="700" font-family="'Noto Sans JP',sans-serif">野澤 遼氏の歩み</text><rect x="20.0" y="70" width="203.7" height="44" rx="4" fill="#e8e8e8"/><text x="122.85714285714286" y="89" font-size="11.5" fill="#111" text-anchor="middle" font-weight="700" font-family="'Noto Sans JP',sans-serif">関西電力</text><text x="122.85714285714286" y="105" font-size="10.5" fill="#111" text-anchor="middle" font-weight="400" font-family="'Noto Sans JP',sans-serif">LNG調達・取引</text><rect x="225.7" y="70" width="66.6" height="44" rx="4" fill="#f0f0f0"/><text x="260.0" y="89" font-size="11.5" fill="#111" text-anchor="middle" font-weight="700" font-family="'Noto Sans JP',sans-serif">Wharton</text><text x="260.0" y="105" font-size="10" fill="#111" text-anchor="middle" font-weight="400" font-family="'Noto Sans JP',sans-serif">MBA</text><rect x="294.3" y="70" width="66.6" height="44" rx="4" fill="#bbb"/><text x="328.57142857142856" y="89" font-size="11.5" fill="#111" text-anchor="middle" font-weight="700" font-family="'Noto Sans JP',sans-serif">米資源商社</text><text x="328.57142857142856" y="105" font-size="10" fill="#111" text-anchor="middle" font-weight="400" font-family="'Noto Sans JP',sans-serif">トレーダー</text><rect x="362.9" y="70" width="100.9" height="44" rx="4" fill="#888"/><text x="414.2857142857143" y="89" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="700" font-family="'Noto Sans JP',sans-serif">BCG</text><text x="414.2857142857143" y="105" font-size="10.5" fill="#fff" text-anchor="middle" font-weight="400" font-family="'Noto Sans JP',sans-serif">エネルギー助言</text><rect x="465.7" y="70" width="272.3" height="44" rx="4" fill="#111"/><text x="602.8571428571429" y="89" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="700" font-family="'Noto Sans JP',sans-serif">enechain</text><text x="602.8571428571429" y="105" font-size="10.5" fill="#fff" text-anchor="middle" font-weight="400" font-family="'Noto Sans JP',sans-serif">創業・CEO</text><line x1="20.0" y1="118" x2="20.0" y2="124" stroke="#888"/><text x="20.0" y="138" font-size="10.5" fill="#444" text-anchor="middle" font-weight="400" font-family="Poppins,'Noto Sans JP',sans-serif">2006</text><line x1="191.4" y1="118" x2="191.4" y2="124" stroke="#888"/><text x="191.42857142857142" y="138" font-size="10.5" fill="#444" text-anchor="middle" font-weight="400" font-family="Poppins,'Noto Sans JP',sans-serif">2011</text><line x1="294.3" y1="118" x2="294.3" y2="124" stroke="#888"/><text x="294.2857142857143" y="138" font-size="10.5" fill="#444" text-anchor="middle" font-weight="400" font-family="Poppins,'Noto Sans JP',sans-serif">2014</text><line x1="362.9" y1="118" x2="362.9" y2="124" stroke="#888"/><text x="362.85714285714283" y="138" font-size="10.5" fill="#444" text-anchor="middle" font-weight="400" font-family="Poppins,'Noto Sans JP',sans-serif">2016</text><line x1="465.7" y1="118" x2="465.7" y2="124" stroke="#888"/><text x="465.7142857142857" y="138" font-size="10.5" fill="#444" text-anchor="middle" font-weight="400" font-family="Poppins,'Noto Sans JP',sans-serif">2019</text><line x1="637.1" y1="118" x2="637.1" y2="124" stroke="#888"/><text x="637.1428571428571" y="138" font-size="10.5" fill="#444" text-anchor="middle" font-weight="400" font-family="Poppins,'Noto Sans JP',sans-serif">2024</text><line x1="705.7" y1="118" x2="705.7" y2="124" stroke="#888"/><text x="705.7142857142857" y="138" font-size="10.5" fill="#444" text-anchor="middle" font-weight="400" font-family="Poppins,'Noto Sans JP',sans-serif">2026</text><line x1="191.4" y1="64" x2="191.4" y2="48" stroke="#111"/><text x="191.42857142857142" y="42" font-size="11" fill="#111" text-anchor="middle" font-weight="700" font-family="'Noto Sans JP',sans-serif">東日本大震災：「市場の暴力性に打ちのめされた」</text><line x1="362.9" y1="146" x2="362.9" y2="154" stroke="#888"/><text x="362.85714285714283" y="166" font-size="10.5" fill="#444" text-anchor="middle" font-weight="400" font-family="'Noto Sans JP',sans-serif">電力小売の全面自由化</text></svg></div><figcaption>年はTheOrg、出来事はForbes JAPAN・THE BRIDGE・KEPPLEから</figcaption></div>
+<div class="t-wrap"><table class="t"><thead><tr><th>時期</th><th>何をしたか</th><th>今の会社にどう効いているか</th></tr></thead><tbody><tr><td><b>関西電力</b>（2006〜2012）</td><td>LNGの調達、スポットLNGの取引。電力の資産最適化・取引デスク（Asset Optimization and Trading Desk）の立ち上げ</td><td>大手電力の中の論理と、取引部署の作り方を知っている</td></tr><tr><td><b>Wharton MBA</b>（2012〜2014）</td><td>米国へ</td><td>米国の電力市場を内側から見る入口</td></tr><tr><td><b>米国の資源商社</b>（2014〜）</td><td>電力トレーダーとして米国の電力市場（PJM・ERCOT）で取引</td><td>ICEやCMEの先物で、スマホで数億円の取引が決まる世界を体験</td></tr><tr><td><b>BCG</b>（2016〜2019）</td><td>電力・ガス・石油精製の会社にM&amp;A・戦略・リスク管理・DXを助言</td><td>大手のエネルギー会社の経営層と話す言葉</td></tr><tr><td><b>enechain 創業</b>（2019）</td><td>2年の準備の後に設立</td><td>2016年の全面自由化で、米国で起きたことが日本にも来ると読んだ</td></tr></tbody></table></div>
+<p class="note">年は TheOrg の記載（Wharton 2012〜2014、資源商社 2014〜2016、BCG 2016〜2019）。資源商社の社名は TheOrg では Pacific Summit Energy とあるが、本人の公式プロフィールでは「米国の資源商社」とだけ書かれており、未確認。</p>
+<div class="person"><div class="p-quote">「エネルギーこそ自分が生涯をかけて登る山だと思いました」「（ICE創業者のJeffrey Sprecherは）私のヒーロー」「いつか東証を買いたい」（Forbes JAPAN、2024年11月）</div></div>
+<p>Forbes JAPAN の「日本の起業家ランキング2025」で4位に選ばれた。</p>
+<h3>経営メンバー（2026年7月1日の体制から抜粋）</h3>
+<div class="t-wrap"><table class="t"><thead><tr><th>名前</th><th>役割</th><th>経歴（会社資料）</th></tr></thead><tbody><tr><td>加藤 秀明</td><td>専門役員 副社長</td><td>兼松のエネルギー部門 → 米Amerexで石油のブローカー。電力の自由化後に電力のブローキングデスクを立ち上げた</td></tr><tr><td>藪内 悠貴</td><td>取締役 CFO</td><td>JPモルガン → カーライル → Paidy のCFO</td></tr><tr><td>大津 清太</td><td>執行役員、eClear 代表、enechain Singapore MD</td><td>双日・Vitol Asia・JERA Trading Singapore などで石炭の取引</td></tr><tr><td>須藤 優介</td><td>執行役員 CTO</td><td>グリー → BCG Digital Ventures → LIDDELL のCTO</td></tr><tr><td>林 萬基</td><td>執行役員 CISO</td><td>セキュリティの経験25年超。CISSP</td></tr><tr><td>川本 裕貴</td><td>専門役員、eClear COO</td><td>野村総研・PGF生命・BCG。リスク管理ソフトeScanを立ち上げた</td></tr><tr><td>新井 友也</td><td>執行役員、eXstend 代表</td><td>—</td></tr><tr><td>大橋 奎哉</td><td>執行役員 CPO、株式会社eSquare 代表</td><td>—</td></tr><tr><td>永見 世央</td><td>社外取締役</td><td>ラクスルのCFO → グループCEO</td></tr></tbody></table></div>
+<p>2026年7月には、米商品先物取引委員会（CFTC）の元委員長 Christopher Giancarlo 氏と、ICEの初期メンバーで開発責任者だった RJ Cummings 氏がシニアアドバイザーに就いた。市場の統治・コンプライアンスと、eSquare Liveの開発の道筋への助言が役割。<b>米国の取引所の作り方を、そのまま持ち込もうとしている</b>のが分かる。</p>
+</div>
+
+<div class="sec" id="s-org">
+  <div class="sec-label"><span class="num">08</span>Organization &amp; Technology</div>
+  <h2>組織と技術</h2>
+<div class="t-wrap"><table class="t"><thead><tr><th>項目</th><th>中身</th></tr></thead><tbody><tr><td>開発体制</td><td>完全に内製。サービス開発の開始時は2名 → 2024年9月時点で80名。100名超に増やす計画</td></tr><tr><td>初期の技術</td><td>TypeScript（Node.js・Vue.js）、Google Cloud。モジュラーモノリスとイベント駆動で始め、Kubernetesへ移行</td></tr><tr><td>取引所に要る条件</td><td>規制への対応、高いセキュリティ、高速取引（外部API）、お金の受け渡し、止まらないこと</td></tr><tr><td>セキュリティ</td><td>ISO/IEC 27001（2022年10月）。CISOに経験25年超の人を迎えた</td></tr><tr><td>AIの使い方</td><td>社内で Claude Code・Gemini CLI・Cursor・Devin を使う（会社資料）。調達資金でAIラボを作る</td></tr><tr><td>制度づくりへの関与</td><td>2021年から経済産業省の小委員会・電力先物の検討会などに委員・オブザーバーで参加</td></tr><tr><td>評価・働き方</td><td>年2回の評価、ストックオプション、リモート可、男性の育休取得100%（2024年4月末）</td></tr></tbody></table></div>
+<p>取引所は「止まらないこと」と「全部記録すること」が商品そのもの。enechainの調達資金の使い道に毎回セキュリティと堅牢性が入っているのはそのためで、2024年のSeries Bでも「守り」としてシステムの堅牢性を、「攻め」として取引情報の拡充とeScanの改良を挙げていた。</p>
+</div>
+
+<div class="sec" id="s8">
+  <div class="sec-label"><span class="num">09</span>Competitors</div>
+  <h2>競合との比較</h2>
+<div class="fig"><div class="fg-s" tabindex="0" aria-label="将来の電気の取引量"><svg viewBox="0 0 760 224" width="100%" role="img" aria-label="日本の将来の電気の取引量の比較" style="display:block;min-width:760px;max-width:760px"><text x="0" y="14" font-size="13" fill="#111" text-anchor="start" font-weight="700" font-family="'Noto Sans JP',sans-serif">将来の電気の取引量（TWh＝10億kWh）</text><text x="0" y="56" font-size="12.5" fill="#111" text-anchor="start" font-weight="700" font-family="'Noto Sans JP',sans-serif">EEX（独）の日本電力先物</text><text x="0" y="74" font-size="11" fill="#888" text-anchor="start" font-weight="400" font-family="'Noto Sans JP',sans-serif">2025年</text><rect x="230" y="42" width="427.1" height="30" rx="3" fill="#111"/><text x="665.1333333333333" y="63" font-size="12.5" fill="#111" text-anchor="start" font-weight="700" font-family="Poppins,'Noto Sans JP',sans-serif">149.0</text><text x="0" y="110" font-size="12.5" fill="#111" text-anchor="start" font-weight="700" font-family="'Noto Sans JP',sans-serif">eSquare（enechain）</text><text x="0" y="128" font-size="11" fill="#888" text-anchor="start" font-weight="400" font-family="'Noto Sans JP',sans-serif">直近12か月</text><rect x="230" y="96" width="200.7" height="30" rx="3" fill="#bbb" stroke="#111" stroke-dasharray="5,3"/><text x="438.66666666666663" y="117" font-size="12.5" fill="#111" text-anchor="start" font-weight="700" font-family="Poppins,'Noto Sans JP',sans-serif">約70（筆者の試算）</text><text x="0" y="164" font-size="12.5" fill="#111" text-anchor="start" font-weight="700" font-family="'Noto Sans JP',sans-serif">TOCOM（東京商品取引所）</text><text x="0" y="182" font-size="11" fill="#888" text-anchor="start" font-weight="400" font-family="'Noto Sans JP',sans-serif">2025年</text><rect x="230" y="150" width="13.1" height="30" rx="3" fill="#111"/><text x="251.12933333333334" y="171" font-size="12.5" fill="#111" text-anchor="start" font-weight="700" font-family="Poppins,'Noto Sans JP',sans-serif">4.6</text><text x="0" y="214" font-size="11" fill="#444" text-anchor="start" font-weight="400" font-family="'Noto Sans JP',sans-serif">eSquareは取引額1.2兆円（2026年4月までの12か月）を、累計1,160億kWh≒約2兆円の単価（約17円/kWh）で割った桁感。</text></svg></div><figcaption>EEX：149.0TWh（2025年、前年の2倍）。TOCOM：4,583GWh（2025年、前年の約5倍）。eSquare：筆者の試算</figcaption></div>
+<div class="t-wrap"><table class="t"><thead><tr><th></th><th>enechain（eSquare）</th><th>EEX</th><th>TOCOM</th><th>JEPX</th><th>OTCブローカー</th></tr></thead><tbody><tr><td><b>形</b></td><td>相対取引のオンライン市場</td><td>独の取引所（Deutsche Börse 傘下）</td><td>日本取引所グループの商品取引所</td><td>卸電力取引所</td><td>電話・チャットで仲介</td></tr><tr><td><b>扱う期間</b></td><td>翌週〜数年先</td><td>週〜年の先物</td><td>月・年度の先物</td><td>翌日・当日</td><td>案件ごと</td></tr><tr><td><b>受け渡し</b></td><td>電気そのもの中心</td><td>お金だけ</td><td>お金だけ</td><td>電気そのもの</td><td>どちらも</td></tr><tr><td><b>規模</b></td><td>年1.2兆円（約70TWhと試算）</td><td>149.0TWh（2025年）・シェア97%</td><td>4.6TWh（2025年）</td><td>小売販売量の約3分の1</td><td>非公表</td></tr><tr><td><b>参加者</b></td><td>約300社</td><td>99社（2025年3月）</td><td>193社（2025年9月）</td><td>—</td><td>—</td></tr><tr><td><b>伸び</b></td><td>年1兆 → 1.2兆円</td><td>前年の2倍</td><td>前年の約5倍</td><td>—</td><td>—</td></tr></tbody></table></div>
+<p class="note">eSquareのTWhは筆者の試算（取引額を累計の平均単価約17円/kWhで割った桁感）。期間もEEX・TOCOMは2025年、eSquareは2026年4月までの12か月で揃っていない。</p>
+<h3>① EEX：最大の相手</h3>
+<p>2020年5月に日本の電力先物を始め、2025年は149.0TWhと前の年の2倍になった。日本の電力先物のシェアは97%（2024年は99%）。証拠金を積めば相手を気にせず取引でき、海外のトレーダーも入りやすい。「来年の東京の電気の値段」を当てるだけなら先物で足りるので、<b>相対の場の出番を一番削りうる相手</b>。逆に、受け渡しの細かい条件を合わせたい電力会社の取引は相対に残る。</p>
+<h3>② TOCOM：国内の取引所</h3>
+<p>2019年に試験上場、2022年に本上場。2025年の取引量は4,583GWhと前の年の約5倍、2026年10月は月間916.8GWhで過去最高。参加者は試験上場当初の13社から193社（2025年9月）に増えた。三菱UFJ銀行は2024年8月、TOCOMの電力先物の取引・清算を10月から受託すると発表した。<b>enechainの合弁相手が、先物の側の入口も持つ</b>ことになる。</p>
+<h3>③ JEPX：競合ではなく接続先</h3>
+<p>JEPXは翌日・当日の電気の場で、扱う期間が違う。enechainは2026年のJEPXのシステム全面更改に合わせて「eSquare Live for JEPX」を作り、<b>JEPXへの発注も自社の画面から</b>できるようにした。先の電気も今日の電気も同じ画面で、という囲い込み。</p>
+<h3>④ OTCブローカー</h3>
+<p>海外の大手ブローカーも日本の電力を扱う。たとえばTP ICAP傘下のTullett Prebon Energy Singaporeは、2020年にEEXの日本電力先物で初期の取引を仲介した。enechainの副社長も元は石油・電力のブローカー出身で、<b>ブローカーの仕事を画面に置き換える</b>のがeSquareの出発点だった。</p>
+<h3>海外の先例</h3>
+<div class="t-wrap"><table class="t"><thead><tr><th>会社</th><th>何をしたか</th><th>enechainとの関係</th></tr></thead><tbody><tr><td><b>ICE</b>（米）</td><td>2000年、Jeffrey Sprecher がエネルギー市場の電子化を目指して設立。大手銀行・石油会社が出資。2001年のEnron破綻で取引が集まり、2013年にニューヨーク証券取引所の親会社を買収</td><td>野澤氏の「ヒーロー」。ICEの元開発責任者がアドバイザーに</td></tr><tr><td><b>Nodal Exchange</b>（米）</td><td>北米の電力先物の取引所。2017年にEEXが100%取得。当時、北米の電力の建玉でシェア28%</td><td>新興の電力取引所が、既存の取引所グループに買われた例</td></tr><tr><td><b>LevelTen Energy</b>（米）</td><td>企業向けの再エネ長期契約（PPA）の市場。2018年から8GW超の調達を仲介。2024年7月にSeries Dで$65M</td><td>環境価値・再エネの取引のオンライン化という点で近い</td></tr><tr><td><b>EEX</b>（独）</td><td>欧州の電力の取引所。日本の電力先物でも首位</td><td>日本で正面からぶつかる相手</td></tr></tbody></table></div>
+<div class="callout"><strong>まとめ：</strong>enechainの強みは「電気そのものを受け渡す相対取引」と「大手電力の公平な卸売り」で、ここは取引所が取りにくい。弱みは、値段のヘッジだけなら先物で足りる点。eSquare Liveで自動約定に移り、eClearで相手の保証を付ければ、<b>相対の柔らかさと取引所の手軽さを両方持つ場</b>になれる。そこまで行けるかが分かれ目。</div>
+</div>
+
+<div class="sec" id="s-japan">
+  <div class="sec-label"><span class="num">10</span>Japan Connections</div>
+  <h2>日本企業との関係</h2>
+<div class="t-wrap"><table class="t"><thead><tr><th>会社</th><th>関係</th><th>中身</th></tr></thead><tbody><tr><td>三菱UFJ銀行</td><td>合弁・借入</td><td>eClearに49%。TOCOMの電力先物の受託も</td></tr><tr><td>三井住友フィナンシャルグループ</td><td>合弁</td><td>eXstendを50%ずつ</td></tr><tr><td>損害保険ジャパン</td><td>保険</td><td>eClearの保証の仕組みに保険を設計</td></tr><tr><td>JERA</td><td>株主・利用者</td><td>Series Bに出資。内外無差別な卸売りにeSquareを使う</td></tr><tr><td>北海道電力</td><td>株主・利用者</td><td>最初に乗った大手電力。2027年度以降の卸売りもenechainの場で</td></tr><tr><td>関西電力（K4 Ventures）</td><td>株主</td><td>野澤氏の古巣</td></tr><tr><td>中国電力・中部電力ミライズ</td><td>株主（中国電力は利用者でも）</td><td>2027年度の商品の卸売り募集（中国電力）</td></tr><tr><td>大阪ガス・東京ガス</td><td>株主</td><td>ガス会社も電力を売る側</td></tr><tr><td>住友商事・三菱商事</td><td>株主</td><td>トレーダーとして参加する側</td></tr><tr><td>九電みらいエナジー</td><td>利用者</td><td>再エネ電気の卸売り</td></tr><tr><td>Shizen Connect</td><td>提携</td><td>系統用蓄電池の運用支援を共同で（2026-12）</td></tr><tr><td>日本取引所グループ（TOCOM）</td><td>競合</td><td>国内の電力先物の取引所</td></tr></tbody></table></div>
+</div>
+
+<div class="sec" id="s-story">
+  <div class="sec-label"><span class="num">11</span>Founding Story</div>
+  <h2>創業の経緯：大手に無視されたところから</h2>
+<div class="timeline"><div class="tl-item"><div class="tl-dot"></div><div class="tl-content"><div class="tl-header"><span class="tl-date">2011</span><span class="tl-title">原体験</span></div><div class="tl-body">関西電力でLNGの調達をしていた時に東日本大震災。原発が止まり、燃料の値段に振り回される。資源のない日本はもろいと痛感</div></div></div><div class="tl-item"><div class="tl-dot"></div><div class="tl-content"><div class="tl-header"><span class="tl-date">2014〜</span><span class="tl-title">米国で衝撃を受ける</span></div><div class="tl-body">米国の資源商社で電力を売買。ICEやCMEのヘッジ市場では、スマホで数億円の取引が決まっていた</div></div></div><div class="tl-item"><div class="tl-dot filled"></div><div class="tl-content"><div class="tl-header"><span class="tl-date">2019-07</span><span class="tl-title">設立</span></div><div class="tl-body">BCGを経て、2年の準備の後に創業。最初の事務所は原宿の築55年のマンションの一室（会社資料）</div></div></div><div class="tl-item"><div class="tl-dot"></div><div class="tl-content"><div class="tl-header"><span class="tl-date">2020-02</span><span class="tl-title">eClear 設立</span></div><div class="tl-body">取引の相手を保証する仕組みを、早くから別会社で用意</div></div></div><div class="tl-item"><div class="tl-dot"></div><div class="tl-content"><div class="tl-header"><span class="tl-date">2021</span><span class="tl-title">eSquare・eCompass を公開</span></div><div class="tl-body">大手電力には相手にされず、まず中小の会社で取引の実績を積む。約半年後に北海道電力が関心を示し、eSquareで電気を売り始めた。他の大手電力も続いた</div></div></div><div class="tl-item"><div class="tl-dot"></div><div class="tl-content"><div class="tl-header"><span class="tl-date">2022-01</span><span class="tl-title">Series A 16億円</span></div><div class="tl-body">DCM Venturesなど。年間の取引額は約900億円</div></div></div><div class="tl-item"><div class="tl-dot"></div><div class="tl-content"><div class="tl-header"><span class="tl-date">2023-04</span><span class="tl-title">環境価値の市場（JCEX）</span></div><div class="tl-body">J-クレジット・非化石証書の取引を開始</div></div></div><div class="tl-item"><div class="tl-dot filled"></div><div class="tl-content"><div class="tl-header"><span class="tl-date">2024-04</span><span class="tl-title">Series B 60億円</span></div><div class="tl-body">大手電力5社・ガス2社・商社2社などが株主に。「当初はまったく見向きしてくれなかった巨人たちが、今や応援団になってくれた」（野澤氏）</div></div></div><div class="tl-item"><div class="tl-dot"></div><div class="tl-content"><div class="tl-header"><span class="tl-date">2024-08〜11</span><span class="tl-title">銀行と組む</span></div><div class="tl-body">三菱UFJ銀行がeClearに49%。eSquare Live 開設（10月）。三井住友FGとeXstend設立（11月）</div></div></div><div class="tl-item"><div class="tl-dot"></div><div class="tl-content"><div class="tl-header"><span class="tl-date">2025</span><span class="tl-title">JEPXにもつなぐ</span></div><div class="tl-body">eSquare Live for JEPX を発表（8月）</div></div></div><div class="tl-item"><div class="tl-dot filled"></div><div class="tl-content"><div class="tl-header"><span class="tl-date">2026-01</span><span class="tl-title">Series B 追加 50.5億円</span></div><div class="tl-body">累計取引額3兆円超。M&amp;Aも視野に</div></div></div><div class="tl-item"><div class="tl-dot"></div><div class="tl-content"><div class="tl-header"><span class="tl-date">2026-05〜12</span><span class="tl-title">世界標準へ</span></div><div class="tl-body">Xpansivとリアルタイム連携（5月）、元CFTC委員長と元ICE開発責任者がアドバイザーに（7月）、Shizen Connectと蓄電池で提携（12月）</div></div></div></div>
+<p>野澤氏が言う勝因は「私たちは業界をよく知っているので第三者のファーストムーバーになれた」。大手電力の中で取引の部署を作った経験があるから、大手が何を嫌がり、何なら使うかが分かった。その答えが「中立」「匿名」「規制に応える記録」だった。</p>
+</div>
+
+<div class="sec" id="s9">
+  <div class="sec-label"><span class="num">12</span>Bull / Base / Bear</div>
+  <h2>3つのシナリオ（NFA）</h2>
+<div class="t-wrap"><table class="t"><thead><tr><th></th><th>起きること</th><th>見るべき指標</th></tr></thead><tbody><tr><td><b>Bull</b></td><td>eSquare Liveの自動約定が主流になり、相対取引の大半が画面に載る。JEPXへの発注・燃料・環境価値・蓄電池まで同じ画面に集まり、M&amp;Aで周辺を取り込む。「日本のICE」として上場</td><td>eSquare Liveの取引量、西日本の大手電力の参加、M&amp;Aの発表</td></tr><tr><td><b>Base</b></td><td>相対の場として首位を保ちつつ、ヘッジの取引の一部はEEX・TOCOMの先物に流れる。SaaSと合弁で収入を足し、年の取引額は1兆円台で推移</td><td>年の取引額、参加社数、SaaSの導入社数</td></tr><tr><td><b>Bear</b></td><td>先物取引所の手軽さと清算に客が流れ、相対の取引が細る。システム障害や情報漏えいで信用を失う。調達資金を周辺事業に使い切る</td><td>EEX・TOCOMのシェア、障害の有無、次の調達条件</td></tr></tbody></table></div>
+<p class="note">筆者の読みで、投資助言ではない。未上場のため株価分析はない。</p>
+</div>
+
+<div class="sec" id="s11">
+  <div class="sec-label"><span class="num">13</span>Q&amp;A</div>
+  <h2>事業理解のための問答</h2>
+<div class="qa"><details><summary>「先の電気を売り買いする」とは？</summary><div class="qa-a">「来年4月から1年間、東京エリアの電気を毎時1MW、1kWhあたり◯円で買う」と今決める取引。新電力は家庭に固定の料金で売っているので、仕入れ値が跳ねると赤字になる。前もって仕入れ値を固めておけば、値段の乱高下に耐えられる。これがヘッジ。</div></details><details><summary>JEPXがあるのに、なぜ別の市場が要るのか？</summary><div class="qa-a">JEPXは主に翌日・当日の電気の市場で、「来年の電気」の値段は決められないから。来年の分を決める場として、先物取引所（TOCOM・EEX）と相対取引がある。enechainは相対取引をオンライン化した。</div></details><details><summary>先物取引所とeSquareは何が違うのか？</summary><div class="qa-a">先物は<b>お金だけで精算</b>し、清算機関が相手を保証する。eSquareの相対取引は<b>電気そのものを受け渡す</b>約束が中心で、期間やエリアの細かい条件を合わせやすい。そのかわり相手が払えなくなるリスクがあり、それを減らすのがeClear。</div></details><details><summary>enechain自身は電気を売り買いするのか？</summary><div class="qa-a">しない立場をとる。燃料ヘッジのeXstendも「自社でポジションを取って燃料価格の変動リスクを負った取引を行うのではなく」相手どうしをつなぐと説明している。自分が売り買いすると中立でなくなり、市場が信用されないから。</div></details><details><summary>大手電力が株主なのに、なぜ中立と言えるのか？</summary><div class="qa-a">各社の出資を少数にとどめ、取引に影響しない形にしたと会社は説明している。株主への情報の遮断も経済産業省と調整した。電力会社だけでなく、商社・ガス会社・銀行・海外のVCまで株主を散らしているのも、特定の1社に寄らないため。</div></details><details><summary>「内外無差別な卸売り」とは？</summary><div class="qa-a">大手電力が、自分のグループの小売会社にも、外の新電力にも同じ条件で電気を売ること。国が求めている。eSquareで匿名の入札や板を使えば、誰にでも同じ条件で売ったことを示しやすい。</div></details><details><summary>売上はどのくらいか？</summary><div class="qa-a">公表がない。本体の官報決算は2021年6月期（純利益7,526万円）しか見つからなかった。取引額1.2兆円に仮の料率0.05%を掛けると年6億円ほどになるが、あくまで桁の目安。</div></details><details><summary>なぜ燃料や環境価値まで手を広げるのか？</summary><div class="qa-a">日本の電気の7割超は火力で、電気の値段は燃料の値段で決まる。電力会社は電気と燃料をセットでヘッジしたい。環境価値も電気に付いて売り買いされる。同じお客が同じ画面で全部できれば、他の場に移る理由がなくなる。</div></details><details><summary>「いつか東証を買いたい」は本気か？</summary><div class="qa-a">本人は冗談まじりに話している（Forbes JAPAN）。ただ、目標の人物であるICEのSprecher氏は、電力の電子取引から始めて実際にニューヨーク証券取引所の親会社を買った。目指す方向をよく表した一言といえる。</div></details></div>
+</div>
+
+<div class="sec" id="s-vocab">
+  <div class="sec-label"><span class="num">14</span>Vocabulary</div>
+  <h2>用語</h2>
+<div class="t-wrap"><table class="t"><thead><tr><th>用語</th><th>意味</th></tr></thead><tbody><tr><td>JEPX</td><td>日本卸電力取引所。翌日・当日の電気を30分ごとに売り買いする</td></tr><tr><td>相対取引（OTC）</td><td>取引所を通さず、2社が直接条件を決める取引</td></tr><tr><td>先渡（フォワード）</td><td>将来の受け渡しを今約束する相対の取引</td></tr><tr><td>先物（フューチャーズ）</td><td>取引所で売り買いし、差額のお金だけで精算する取引</td></tr><tr><td>清算（クリアリング）</td><td>取引所の間に清算機関が入り、相手が払えなくても約束を守らせる仕組み</td></tr><tr><td>カウンターパーティリスク</td><td>取引の相手が払えなくなるリスク</td></tr><tr><td>板（オーダーブック）</td><td>売り・買いの注文を値段順に並べた一覧</td></tr><tr><td>ヘッジ</td><td>値段の変動による損を、前もって取引して打ち消すこと</td></tr><tr><td>ボラティリティ</td><td>値段の変動の大きさ</td></tr><tr><td>内外無差別</td><td>自社グループにも外の会社にも同じ条件で売ること</td></tr><tr><td>発送電分離</td><td>大手電力の送配電部門を別会社にすること。2020年4月</td></tr><tr><td>GTV（取引額）</td><td>場で取引された代金の合計。運営会社の売上ではない</td></tr><tr><td>ETRM</td><td>エネルギー取引のリスク管理システム</td></tr><tr><td>非化石証書・J-クレジット</td><td>再エネなどの「環境価値」を証書やクレジットにして売り買いするもの</td></tr><tr><td>持分法適用会社</td><td>20〜50%程度を出資し、利益の持ち分を自社の決算に取り込む会社</td></tr></tbody></table></div>
+</div>
+
+<div class="sources"><h2>Sources</h2><ul>
+<li><a href="https://enechain.co.jp/" target="_blank" rel="noopener">enechain 公式（事業・ニュース）</a></li>
+<li><a href="https://speakerdeck.com/enechain/enechain-company-deck-english" target="_blank" rel="noopener">enechain company deck（2026-04）</a></li>
+<li><a href="https://www.fsa.go.jp/singi/carbon_credit/siryou/20250128/04.pdf" target="_blank" rel="noopener">金融庁 検討会 enechain資料（2025-01-28）</a></li>
+<li><a href="https://thebridge.jp/2026/01/enechain-series-b-extension-round-funding" target="_blank" rel="noopener">THE BRIDGE — シリーズB追加50.5億円（2026-01）</a></li>
+<li><a href="https://kepple.co.jp/articles/gwszjd-x1d" target="_blank" rel="noopener">KEPPLE — シリーズB追加（2026-01-27）</a></li>
+<li><a href="https://thebridge.jp/2024/04/enechain-series-b-round-funding" target="_blank" rel="noopener">THE BRIDGE — シリーズB 60億円（2024-04）</a></li>
+<li><a href="https://xtech.nikkei.com/atcl/nxt/column/18/02421/072300051/" target="_blank" rel="noopener">日経クロステック — 50億円で何をやるか（2024）</a></li>
+<li><a href="https://note.com/enechain/n/n8f032fef6162" target="_blank" rel="noopener">enechain note — 資金調達イベント（2024-06）</a></li>
+<li><a href="https://forbesjapan.com/articles/detail/75097" target="_blank" rel="noopener">Forbes JAPAN — 野澤遼氏（2024-11）</a></li>
+<li><a href="https://forbesjapan.com/articles/detail/75097/page2" target="_blank" rel="noopener">Forbes JAPAN — 同 2ページ目</a></li>
+<li><a href="https://initial.inc/companies/A-36245" target="_blank" rel="noopener">INITIAL — enechain（推定評価額）</a></li>
+<li><a href="https://theorg.com/org/enechain/org-chart/ryo-nozawa" target="_blank" rel="noopener">TheOrg — Ryo Nozawa</a></li>
+<li><a href="https://prtimes.jp/main/html/rd/p/000000047.000069751.html" target="_blank" rel="noopener">PR TIMES — 役員人事（2026-07-01）</a></li>
+<li><a href="https://prtimes.jp/main/html/rd/p/000000048.000069751.html" target="_blank" rel="noopener">PR TIMES — シニアアドバイザー就任（2026-07-01）</a></li>
+<li><a href="https://enechain.co.jp/news/enechain-launches-esquare-live" target="_blank" rel="noopener">eSquare Live 開設（2024-10-09）</a></li>
+<li><a href="https://voix.jp/life/news/62723/" target="_blank" rel="noopener">VOIX — eSquare Live for JEPX（2025-08-21）</a></li>
+<li><a href="https://www.bk.mufg.jp/news/news2024/pdf/news0830.pdf" target="_blank" rel="noopener">三菱UFJ銀行 — eClear出資・電力先物（2024-08-30）</a></li>
+<li><a href="https://www.smfg.co.jp/news/pdf/j20241107_01.pdf" target="_blank" rel="noopener">SMFG — eXstend設立（2024-11-07）</a></li>
+<li><a href="https://www.xpansiv.com/news/enechain-and-xpansiv-launch-real-time-integration-of-environmental-commodity-platformsenechain-and-xpansiv-launch-real-time-integration-of-environmental-commodity-platforms" target="_blank" rel="noopener">Xpansiv — JCEXとリアルタイム連携（2026-05）</a></li>
+<li><a href="https://www.se-digital.net/pressrelease_261221_enechain/" target="_blank" rel="noopener">Shizen Connect — enechainと蓄電池で協業（2026-12-21）</a></li>
+<li><a href="https://note.com/enechain/n/n4d308978126e" target="_blank" rel="noopener">enechain note — 技術スタック（2021-12）</a></li>
+<li><a href="https://catr.jp/companies/144f5/172757" target="_blank" rel="noopener">官報決算データベース — enechain・グループ会社</a></li>
+<li><a href="https://www.eex.com/jp/markets/power/japanese-power-market" target="_blank" rel="noopener">EEX — 日本電力先物（2025年149.0TWh・シェア97%）</a></li>
+<li><a href="https://www.jpx.co.jp/news/2041/20260115-01.html" target="_blank" rel="noopener">JPX — TOCOM電力先物 2025年の取引量</a></li>
+<li><a href="https://www.jpx.co.jp/news/2041/20261109-01.html" target="_blank" rel="noopener">JPX — 2026年10月の月間最高</a></li>
+<li><a href="https://www.jpx.co.jp/derivatives/products/energy/electricity-futures/01.html" target="_blank" rel="noopener">JPX — 電力先物の概要（試験上場・本上場）</a></li>
+<li><a href="https://www.egc.meti.go.jp/english/committee/pdf/monitoringreport2025no2.pdf" target="_blank" rel="noopener">電力・ガス取引監視等委員会 — 市場監視報告</a></li>
+<li><a href="https://www.rieti.go.jp/jp/special/special_report/130.html" target="_blank" rel="noopener">RIETI — 2021年1月の卸価格高騰</a></li>
+<li><a href="https://www.nodalexchange.com/eex-acquires-100-ownership-of-us-nodal-exchange/" target="_blank" rel="noopener">Nodal Exchange — EEXが100%取得（2017）</a></li>
+<li><a href="https://www.deutsche-boerse.com/dbg-en/investor-relations/announcements-and-services/press-releases/Deutsche-B-rse-taps-the-US-commodity-market-158904" target="_blank" rel="noopener">Deutsche Börse — Nodal買収</a></li>
+<li><a href="https://en.wikipedia.org/wiki/Intercontinental_Exchange" target="_blank" rel="noopener">Wikipedia — Intercontinental Exchange</a></li>
+<li><a href="https://www.utilitydive.com/news/levelten-energy-scores-65m-to-scale-clean-energy-renewables-transition/721744" target="_blank" rel="noopener">Utility Dive — LevelTen Series D（2024-07）</a></li>
+<li><a href="https://tpicap.com/media/press-releases/2020/tullett-prebon-energy-singapore-completed-its-first-eex-japan-power-futures-deal" target="_blank" rel="noopener">TP ICAP — EEX日本電力先物の初取引（2020）</a></li>
+<li><a href="https://f4.fund/firms/coreline-ventures" target="_blank" rel="noopener">F4 — Coreline Ventures</a></li>
+</ul><p style="font-size:11px;color:var(--muted);margin-top:14px">Last updated: 2026-12-27</p></div>
+</div>
+</div>
+
+<footer class="snav-footer">
+  <div class="snav-footer-sns">
+    <a href="https://x.com/kyo24111_ja" target="_blank" rel="noopener" aria-label="X"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.746l7.73-8.835L1.254 2.25H8.08l4.253 5.622L18.244 2.25zm-1.161 17.52h1.833L7.084 4.126H5.117L17.083 19.77z"/></svg></a>
+    <a href="https://www.facebook.com/kyo24111" target="_blank" rel="noopener" aria-label="Facebook"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg></a>
+    <a href="https://www.linkedin.com/in/kyo24111/" target="_blank" rel="noopener" aria-label="LinkedIn"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg></a>
+  </div>
+</footer>
+<script src="../_shared/research_tabs.js" defer></script>
+<script src="../../040_personal/0460_english/terms/terms.js" defer></script>
+</body>
+</html>

@@ -113,3 +113,4 @@
 | [261225_bluefield_energy_deep_research.html](261225_bluefield_energy_deep_research.html) | Bluefield Energy | 電力アグリゲーション（低圧太陽光・系統用蓄電池）／電力小売向けSaaS（Google Slides版あり＝個人Drive） | 2026-12-25 |
 | [261226_smc_deep_research.html](261226_smc_deep_research.html) | SMC（6273） | 空気圧機器の世界最大手・FA／半導体装置向け温調・真空（Google Slides版あり＝個人Drive） | 2026-12-26 |
 | [261227_datasection_deep_research.html](261227_datasection_deep_research.html) | データセクション（3905） | ネオクラウド（GPUaaS）・799億円案件の解約と89%下方修正・オアシスが筆頭株主（Google Slides版あり＝個人Drive） | 2026-12-27 |
+| [261227_enechain_deep_research.html](261227_enechain_deep_research.html) | enechain | 電力の卸取引マーケットプレイス（eSquare）・清算（eClear）・環境価値（JCEX）／未上場 Series B | 2026-12-27 |
