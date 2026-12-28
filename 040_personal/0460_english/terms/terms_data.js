@@ -2176,4 +2176,5 @@ window.TERMS = [
   { id:"niche", en:"niche", ja:"ニッチ（すき間の・特化した）", field:"business", sub:"strategy", def:"A small, specialized part of a market, or a company that focuses on one.", src:"", note:"チャットで英語入力", known:true, added:"2026-12-28" },
   { id:"deal", en:"deal", ja:"取引・案件", field:"business", sub:"strategy", def:"An agreement between parties to buy, sell or work together.", src:"", note:"チャットで英語入力", known:true, added:"2026-12-28" },
   { id:"startup", en:"startup", ja:"スタートアップ", field:"business", sub:"strategy", def:"A young company built to grow fast, often funded by investors.", src:"", note:"チャットで英語入力", known:true, added:"2026-12-28" },
+  { id:"anti-communism", en:"anti-communism", ja:"反共", field:"general", sub:"politics", def:"Opposition to communism, used as a political stance or a justification for foreign policy.", src:"", note:"チャットで英語入力（キューバ攻撃の文脈）", known:true, added:"2026-12-29" },
 ];
