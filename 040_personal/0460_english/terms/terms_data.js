@@ -2184,4 +2184,7 @@ window.TERMS = [
   { id:"conventional-wisdom", en:"conventional wisdom", ja:"世間の常識", field:"general", sub:"society", def:"Ideas that most people accept as true, even if no one has checked them.", src:"030_research/033_legend/larry_ellison.html", known:false, added:"2026-12-29" },
   { id:"class-action", en:"class action", ja:"集団訴訟", field:"law", sub:"litigation", def:"A lawsuit brought by one or a few people on behalf of a larger group with the same complaint.", src:"030_research/033_legend/larry_ellison.html", known:false, added:"2026-12-29" },
   { id:"remaining-performance-obligations", en:"remaining performance obligations (RPO)", ja:"契約残高", field:"finance", sub:"accounting", def:"Contracted revenue a company has signed but not yet recognized.", src:"030_research/033_legend/larry_ellison.html", known:false, added:"2026-12-29" },
+  { id:"real-estate", en:"real estate", ja:"不動産", field:"finance", sub:"real-estate", def:"Land and the buildings on it, owned to use, rent out or sell.", src:"", note:"チャットで英語入力", known:true, added:"2026-12-30" },
+  { id:"stock", en:"stock", ja:"株式", field:"finance", sub:"investment", def:"A share of ownership in a company.", src:"", note:"チャットで英語入力", known:true, added:"2026-12-30" },
+  { id:"risk-return", en:"risk/return", ja:"リスクとリターンの関係", field:"finance", sub:"investment", def:"The trade-off between how much an investment can swing and how much it is expected to earn.", src:"", note:"チャットで英語入力", known:true, added:"2026-12-30" },
 ];
