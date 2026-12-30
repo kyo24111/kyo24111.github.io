@@ -2187,4 +2187,5 @@ window.TERMS = [
   { id:"real-estate", en:"real estate", ja:"不動産", field:"finance", sub:"real-estate", def:"Land and the buildings on it, owned to use, rent out or sell.", src:"", note:"チャットで英語入力", known:true, added:"2026-12-30" },
   { id:"stock", en:"stock", ja:"株式", field:"finance", sub:"investment", def:"A share of ownership in a company.", src:"", note:"チャットで英語入力", known:true, added:"2026-12-30" },
   { id:"risk-return", en:"risk/return", ja:"リスクとリターンの関係", field:"finance", sub:"investment", def:"The trade-off between how much an investment can swing and how much it is expected to earn.", src:"", note:"チャットで英語入力", known:true, added:"2026-12-30" },
+  { id:"uncomfortable", en:"uncomfortable", ja:"居心地が悪い", field:"general", sub:"ideas", def:"Not feeling relaxed or at ease in a situation.", src:"", note:"チャットで英語入力", known:true, added:"2026-12-31" },
 ];
