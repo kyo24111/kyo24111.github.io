@@ -2188,4 +2188,5 @@ window.TERMS = [
   { id:"stock", en:"stock", ja:"株式", field:"finance", sub:"investment", def:"A share of ownership in a company.", src:"", note:"チャットで英語入力", known:true, added:"2026-12-30" },
   { id:"risk-return", en:"risk/return", ja:"リスクとリターンの関係", field:"finance", sub:"investment", def:"The trade-off between how much an investment can swing and how much it is expected to earn.", src:"", note:"チャットで英語入力", known:true, added:"2026-12-30" },
   { id:"uncomfortable", en:"uncomfortable", ja:"居心地が悪い", field:"general", sub:"ideas", def:"Not feeling relaxed or at ease in a situation.", src:"", note:"チャットで英語入力", known:true, added:"2026-12-31" },
+  { id:"risk-averse", en:"risk averse", ja:"リスクを避けたがる", field:"general", sub:"ideas", def:"Preferring to avoid risk, even if it means a smaller possible gain.", src:"", note:"チャットで英語入力", known:true, added:"2027-01-02" },
 ];
